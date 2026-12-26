@@ -62,15 +62,15 @@ export function range(scene,player,stunts,blood) {
     }
     for(const toy of enemies) if(toy.visible && center.distanceTo(toy.position)<=D.blast) {
       const dir=toy.position.clone().sub(center).normalize()
-      stunts.launch(toy,dir,blood,true)
+      if(!toy.fighter) stunts.launch(toy,dir,blood,true)
       kill(toy,true,false)
     }
     state.shake=A.shake
     chirp('pop')
   }
-  function fire(state,enemies,kill,gear) {
+  function fire(state,enemies,kill,gear,shooter=player) {
     const weapon=state.weapon, spec=D.guns[weapon-D.start]
-    const yaw=player.rotation.y, dir=forward(yaw), start=player.position.clone()
+    const yaw=shooter.rotation.y, dir=forward(yaw), start=shooter.position.clone()
     const from=gear[weapon].localToWorld(new T.Vector3(0,D.barrelY,D.muzzle))
     const candidates=enemies.filter(toy=>{
       const diff=toy.position.clone().sub(start)
@@ -100,8 +100,10 @@ export function range(scene,player,stunts,blood) {
         stunts.animate(shot,from.distanceTo(to)/spec.speed,t=>shot.position.lerpVectors(from,to,t))
       }
       for(const toy of shotgun?candidates:candidates.slice(0,1)) {
-        if(shotgun) blood.burst(toy.position,toy.role,toy.position.clone().sub(start).setLength(D.recoil))
-        else riddle(toy)
+        if(!toy.fighter) {
+          if(shotgun) blood.burst(toy.position,toy.role,toy.position.clone().sub(start).setLength(D.recoil))
+          else riddle(toy)
+        }
         kill(toy,true,false)
       }
     }

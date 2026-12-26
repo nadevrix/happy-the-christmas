@@ -1,7 +1,7 @@
 // Reusable parachute packages, landing sites and toy loadouts.
 import * as T from 'three'
-import { DROPS as D, RULES as R, ARMS } from './config.js'
-import { group, part, paint, rod, batch } from './shapes.js'
+import { DROPS as D, RULES as R, ARMS, ONLINE as O } from './config.js'
+import { group, part, paint, rod, batch, randomStream } from './shapes.js'
 import { glow } from './trees.js'
 import { playSound } from './sound.js'
 
@@ -30,8 +30,11 @@ export function disarm(toy) {
 
 export function supplies(scene,gear,models) {
   const drops=Array.from({length:D.count},()=>packageModel(scene,models))
-  let timer, index
-  function reset() {
+  let timer, index, room
+  const taken=new Set()
+  function reset(net) {
+    room=net
+    taken.clear()
     timer=D.first
     index=0
     for(const d of drops) d.visible=false
@@ -53,6 +56,49 @@ export function supplies(scene,gear,models) {
       break
     }
   }
+  // Online slots depend solely on the round seed, serial number and arena.
+  function schedule(obstacles) {
+    const {seed,startedAt}=room.round
+    const elapsed=(room.now()-startedAt)/1000
+    while(elapsed>=D.first+index*D.interval) {
+      const id=index++, d=drops[id%drops.length]
+      const random=randomStream(seed ^ Math.imul(id+1,0x9e3779b1))
+      d.dropId=id
+      d.pending=false
+      d.visible=false
+      if(taken.has(id)) continue
+      for(let i=0;i<O.packageAttempts;i++) {
+        const angle=random()*Math.PI*2
+        const radius=O.packageMin+random()*(O.packageMax-O.packageMin)
+        const x=Math.sin(angle)*radius, z=Math.cos(angle)*radius
+        if(obstacles.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+D.clearance)) continue
+        d.position.set(x,0,z)
+        d.weapon=D.start+Math.floor(random()*D.guns.length)
+        d.visible=d.chute.visible=true
+        break
+      }
+    }
+    for(const d of drops) if(d.visible && d.chute.visible) {
+      const age=elapsed-D.first-d.dropId*D.interval
+      d.parcel.position.y=D.altitude*Math.max(0,1-age/D.fall)
+    }
+  }
+  function equip(d,state,hint) {
+    const spec=D.guns[d.weapon-D.start]
+    state.swing=0
+    state.weapon=state.reserve=d.weapon
+    state.ammo=spec.ammo
+    hint(D.equipped(spec.name))
+    playSound('gift')
+    d.visible=false
+  }
+  function confirm(dropId,mine,state,hint) {
+    taken.add(dropId)
+    const d=drops.find(d=>d.visible && d.dropId===dropId)
+    if(!d) return
+    d.visible=false
+    if(mine) equip(d,state,hint)
+  }
   function target(toy) {
     let best, closest=D.retrieve
     if(!toy.gun) for(const d of drops) {
@@ -63,10 +109,13 @@ export function supplies(scene,gear,models) {
     return best
   }
   function update(dt,player,enemies,obstacles,state,hint) {
-    timer-=dt
-    if(timer<=0) {
-      spawn(player,obstacles)
-      timer=D.interval
+    if(room) schedule(obstacles)
+    else {
+      timer-=dt
+      if(timer<=0) {
+        spawn(player,obstacles)
+        timer=D.interval
+      }
     }
     for(const d of drops) {
       if(!d.visible) continue
@@ -74,20 +123,18 @@ export function supplies(scene,gear,models) {
       box.rotation.y+=dt
       d.ring.scale.setScalar(1+Math.sin(box.rotation.y*D.wobble)*D.sway)
       if(d.chute.visible) {
-        box.position.y=Math.max(0,box.position.y-dt*D.altitude/D.fall)
+        if(!room) box.position.y=Math.max(0,box.position.y-dt*D.altitude/D.fall)
         box.rotation.z=Math.sin(box.position.y*D.wobble)*D.sway
         if(box.position.y>0) continue
         d.chute.visible=false
         hint(D.landed)
       }
-      if(d.position.distanceTo(player.position)<D.pickup) {
-        const spec=D.guns[d.weapon-D.start]
-        state.swing=0
-        state.weapon=state.reserve=d.weapon
-        state.ammo=spec.ammo
-        hint(D.equipped(spec.name))
-        playSound('gift')
-        d.visible=false
+      if(state.lives && d.position.distanceTo(player.position)<D.pickup) {
+        if(!room) equip(d,state,hint)
+        else if(!d.pending) {
+          d.pending=true
+          room.sendAction('pickup',{dropId:d.dropId})
+        }
         continue
       }
       const toy=enemies.find(e=>e.visible && !e.gun && e.position.distanceTo(d.position)<D.pickup)
@@ -105,5 +152,5 @@ export function supplies(scene,gear,models) {
       d.visible=false
     }
   }
-  return {drops,reset,update,target}
+  return {drops,reset,update,target,confirm}
 }

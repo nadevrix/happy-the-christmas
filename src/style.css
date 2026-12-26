@@ -239,3 +239,18 @@ body:has(#lobby[open]) #menu {visibility:hidden}
 #lobby ul {padding:0; margin:0; max-height:36vh; overflow:auto; list-style:none}
 #lobby li {padding:7px; border-top:1px solid #a6c8ff40; overflow-wrap:anywhere}
 @media(min-aspect-ratio:11/10) {#lobby {margin-left:max(3vw,25vw - 215px); max-width:45vw}}
+
+/* Survival score, exit control and spectator placement. */
+#count.online svg {display:none}
+#count.online {color:#89ffe8; font-size:clamp(15px,2vw,24px)}
+#exit,#placement {
+  position:absolute; top:calc(var(--pad) + 65px); background:var(--glass); color:white;
+  border:1px solid #ffffff60; padding:.5em 1em; border-radius:2em;
+}
+#exit {right:var(--pad)}
+#placement {left:50%; transform:translateX(-50%); color:#ffdc73; text-align:center}
+@media(max-width:760px) {
+  #count.online {padding:0 6px}
+  #exit {top:calc(var(--pad) + 47px); font-size:13px}
+  #placement {top:calc(var(--pad) + 96px); width:max-content; max-width:94%}
+}

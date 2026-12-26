@@ -1,5 +1,6 @@
 // Populate the clearing and animate the cast, props, tree lights and camera.
 import * as T from 'three'
+import { remotePool } from './fighters.js'
 import { snacks } from './loot.js'
 import { supplies } from './drops.js'
 import { range } from './ranged.js'
@@ -99,6 +100,7 @@ export function stage(renderer,models) {
   const player=group(playing)
   player.add(models.create('player'))
   shadow(player,1.68,1.04)
+  const remote=remotePool(playing,models,animateSanta)
   const santa=animateSanta(player)
   const swing=candyCane(player)
   const food=snacks(playing,models)
@@ -140,13 +142,15 @@ export function stage(renderer,models) {
   let obscured=false
   function update(dt,time,state) {
     const menu=state.phase!=='playing'
-    const angle=view.update(dt,state,player)
+    const focus=state.follow || player
+    const angle=view.update(dt,state,focus)
     playing.visible=!menu
     if(menu) particles.clear()
     else particles.update(dt,player,state)
     cast(menu,time,angle)
     if(!menu) {
-      santa(state,time)
+      if(!state.follow) santa(state,time)
+      else player.visible=false
       swing(state.swing,state.weapon)
       guns.aim(state.weapon)
       gifts.forEach((gift,i)=>{
@@ -156,7 +160,7 @@ export function stage(renderer,models) {
       enemies.forEach(poseToy)
     }
     // Turn the central tree translucent only while it blocks the follow camera.
-    const {x,z}=player.position
+    const {x,z}=focus.position
     sleigh.visible=!(z<parking.z && z>parking.z-spec.height && Math.abs(x-parking.x)<parking.r)
     const blocking=!menu && z<0 && camera.position.z>-2 && Math.abs(x)<3.45
     if(blocking!==obscured) {
@@ -175,10 +179,10 @@ export function stage(renderer,models) {
     if(lights) lights.material.opacity=0.66+Math.sin(time*VIEW.twinkle)*0.15
     const map=MAPS[state.map]
     setLighting(menu,angle,camera,map)
-    trees.update(camera,player.position,menu,map)
+    trees.update(camera,focus.position,menu,map)
     snowfall(dt,time,camera,menu,map)
     models.update(dt)
     renderer.render(scene,camera)
   }
-  return {food,selectMap,delivery,guns,player,enemies,gifts,gear:swing.gear,particles,blood,stunts,forest:trees,update}
+  return {remote,food,selectMap,delivery,guns,player,enemies,gifts,gear:swing.gear,particles,blood,stunts,forest:trees,update}
 }

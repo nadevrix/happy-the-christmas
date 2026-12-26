@@ -1,10 +1,10 @@
 // Run state, keyboard controls, collisions, enemy pursuit and the two endings.
-import { createLobby } from './lobby.js'
+import { createOnline } from './online.js'
 import { eat } from './loot.js'
 import { disarm } from './drops.js'
 import { strike } from './attacks.js'
 import * as T from 'three'
-import { RULES as R, DROPS as D, MODES, MAPS, TEXT, KEYS, COMBAT as C, ARMS as A, ACTING as P, GORE, JUMP as J, FACTIONS as F } from './config.js'
+import { RULES as R, DROPS as D, MODES, MAPS, ONLINE, TEXT, KEYS, COMBAT as C, ARMS as A, ACTING as P, GORE, JUMP as J, FACTIONS as F } from './config.js'
 import { playSound, unlock, squish, chirp } from './sound.js'
 
 const origin = {x:0,z:0,r:R.goalRadius}
@@ -25,9 +25,10 @@ function keepClear(position,radius,obstacles) {
   position.clampLength(0,R.radius-radius)
 }
 
-export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,gear,forest,particles,blood,stunts},ui) {
+export function createGame(scene,ui) {
+  const {food,selectMap,delivery,guns,player,enemies,gifts,gear,forest,particles,blood,stunts}=scene
   const initial = {
-    remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
+    place:0, follow:null, remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
     safe:0, hint:'', hintTime:0, step:0, speed:0, shake:0, swing:0, slow:0,
     weapon:0, ammo:0, reserve:0, flinch:0, lunge:0, heading:0, air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
   }
@@ -35,7 +36,9 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
   const keys=new Set(), position=player.position
   let obstacles=[]
   const velocity=new T.Vector3()
-  const online=createLobby()
+  const multiplayer=()=>state.mode===MODES.online
+  const online=createOnline(scene,state,prepare,menu,hint,(pos,radius)=>keepClear(pos,radius,obstacles))
+  ui.onExit(online.leave)
   const training=()=>state.mode===MODES.training
   ui.onMode(index=>{
     if(state.phase!=='playing') state.mode=index
@@ -51,14 +54,22 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
   }
 
   function begin() {
-    if(state.mode===MODES.online) return online.open()
+    if(multiplayer()) return online.open()
+    prepare()
+  }
+  function menu() {
+    keys.clear()
+    state.phase='start'
+    ui.screen(state,ONLINE.story)
+  }
+  function prepare(net) {
     unlock()
     keys.clear()
     Object.assign(state,initial,{phase:'playing'})
     const map=MAPS[state.map]
     selectMap(training()?{...map,enemies:[]}:map)
-    delivery.reset()
-    food.forEach(s=>s.visible=true)
+    delivery.reset(net)
+    food.forEach(s=>s.visible=!net)
     obstacles=[origin,R.sleigh,...forest.obstacles.filter((_,i)=>map.trees.includes(R.trees[i]))]
     velocity.set(0,0,0)
     knock=elapsed=0
@@ -78,7 +89,7 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
     gifts.forEach((gift,i)=>{
       const [x,z]=map.gifts[i]
       gift.position.set(x,0,z)
-      gift.visible=true
+      gift.visible=!net
     })
     particles.clear()
     blood.clear()
@@ -111,7 +122,7 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
     state.shake=GORE.shake
   }
   function jump() {
-    if(state.phase!=='playing' || state.air) return
+    if(state.phase!=='playing' || state.air || !state.lives) return
     state.air=J.duration
     state.landing=0
     playSound('jump')
@@ -125,21 +136,29 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
     state.height=4*J.height*t*(1-t)
     if(state.air) return
     state.landing=J.recover
-    for(const enemy of enemies) {
+    for(const enemy of multiplayer()?online.targets:enemies) {
       if(enemy.visible && distance(position,enemy.position)<J.radius) {
+        if(multiplayer()) {
+          online.report(enemy,'stomp')
+          continue
+        }
         stunts.stomp(enemy)
         kill(enemy,true)
       }
     }
   }
   function attack() {
-    if(state.phase!=='playing' || state.swing>0) return false
-    state.swing=A.cooldown[state.weapon]
-    if(state.weapon>=D.start) {
-      guns.fire(state,enemies,kill,gear)
+    if(state.phase!=='playing' || state.swing>0 || !state.lives || (multiplayer() && online.phase!=='playing')) return false
+    const weapon=state.weapon
+    const targets=multiplayer()?online.targets:enemies
+    const impact=multiplayer()?target=>online.report(target,weapon):kill
+    if(multiplayer()) online.swing(weapon)
+    state.swing=A.cooldown[weapon]
+    if(weapon>=D.start) {
+      guns.fire(state,targets,impact,gear)
       return true
     }
-    strike({player,enemies,state,kill,stunts,blood,gear,pushBlast(center){
+    strike({player,enemies:targets,state,kill:impact,stunts,blood,gear,pushBlast(center){
       push.subVectors(position,center).setLength(A.blastPush)
       knock=R.knockTime
     }})
@@ -156,7 +175,11 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
   })
   const down=action=>KEYS[action].some(key=>keys.has(key))
   window.addEventListener('keydown',event=>{
-    if(online.active) return
+    if(online.active) {
+      if(state.phase!=='playing') return
+      if(event.code==='Escape') return online.leave()
+      if(!state.lives || KEYS.restart.includes(event.code)) return
+    }
     if(event.code!==D.key && !Object.values(KEYS).flat().includes(event.code)) return
     if(event.target.id==='sound' && KEYS.start.includes(event.code)) return
     event.preventDefault()
@@ -307,8 +330,8 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
     state.swing=Math.max(0,state.swing-dt)
     elapsed+=dt
     const prev=Math.ceil(state.time)
-    if(!training()) state.time=Math.max(0,state.time-realTime)
-    if(!training() && !state.time) return end('lost',TEXT.timeout)
+    if(!multiplayer() && !training()) state.time=Math.max(0,state.time-realTime)
+    if(!multiplayer() && !training() && !state.time) return end('lost',TEXT.timeout)
     if(Math.ceil(state.time)<prev && state.time<=R.urgent) {
       playSound('tick')
       if(prev===R.urgent+1 && state.remaining) hint(TEXT.hurry)
@@ -317,6 +340,16 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
     state.safe=Math.max(0,state.safe-dt)
     state.shake=Math.max(0,state.shake-realTime)
     state.hintTime=Math.max(0,state.hintTime-dt)
+    if(multiplayer()) {
+      if(state.lives && online.phase==='playing') {
+        move(dt)
+        if(state.weapon>=D.start && (keys.has(D.trigger) || down('attack'))) attack()
+        flight(dt)
+      }
+      stunts.update(dt)
+      online.update(dt,obstacles)
+      return
+    }
     move(dt)
     eat(food,position,state,particles)
     delivery.update(dt,player,training()?[]:enemies,obstacles,state,hint)

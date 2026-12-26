@@ -12,12 +12,13 @@ export class Round {
     this.ring = [[0, 1], [0.2, 1], [0.6, 0.5], [0.9, 0.15], [1, 0]]
       .map(([time, radius]) => ({ at: this.startedAt + Math.round(seconds * 1000 * time), radius }))
     const bots = Array.from({ length: Math.max(0, FIGHTERS - players.length) },
-      (_, i) => ({ id: 'bot-' + i, name: 'Elf ' + (i + 1), bot: true }))
+      (_, i) => ({ id: 'bot-' + i, name: 'Duende ' + (i + 1), bot: true }))
     this.fighters = new Map([...players, ...bots].map(({ id, name, bot = false }) =>
       [id, { id, name, bot, hp: HEARTS, kills: 0 }]))
     this.left = this.fighters.size
     this.poses = new Map()
     this.dirty = new Set()
+    this.claimed = new Set()
   }
 
   snapshot() {

@@ -240,7 +240,13 @@ export const MODES={
 }
 
 export const ONLINE={
-  story:'Noche de paz · Sobrevive a los demás jugadores y sé el último en pie.',
+  story:'Noche de paz · Enfréntate a jugadores y juguetes. ¡Sé el último en pie!',
+  intro:'¡Sobrevive! Los puntos rojos son rivales y los turquesa son armas.',
+  death:(name,n)=>`${name} cayó. Quedan ${n}`, alive:n=>`En pie: ${n}`,
+  out:place=>`Te abrieron como regalo · Puesto ${place}`,
+  watching:name=>`Sigues a ${name}`, winner:'¡Ganaste la ronda!', exit:'Salir · Esc',
+  radius:4.3, toyRadius:16, toySpeed:2.45, recovery:1.65, recoil:0.72, finalMs:1450,
+  packageMin:4, packageMax:15, packageAttempts:48,
   title:'En línea', name:'Tu nombre de juguete', join:'Entrar a la sala', leave:'Salir',
   names:['Reno Chueco','Oso con Hipo','Pato de Lana','Duende Turbo','Bubu de Nieve','Galletón'],
   connecting:'Conectando…', waiting:'Esperando a otro jugador…', retry:'Reintentar',

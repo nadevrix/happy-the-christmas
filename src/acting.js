@@ -21,7 +21,7 @@ export function poseToy(toy) {
   if(!toy.visible) return
   const skin=toy.children[0]
   const waddle=Math.sin(toy.step)
-  const ready=toy.wind/P.windup, swing=toy.follow/P.recovery
+  const ready=toy.wind/P.windup, swing=Math.min(1,toy.follow/P.recovery)
   const hop=Math.sin(Math.PI*toy.cheer/P.celebrate)
   skin.position.y=Math.abs(waddle)*P.bob+hop*P.bounce
   skin.rotation.z=waddle*P.tilt

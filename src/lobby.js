@@ -2,7 +2,7 @@
 import { connect } from './net.js'
 import { ONLINE as O } from './config.js'
 
-export function createLobby() {
+export function createLobby(start,stop) {
   const panel=document.createElement('dialog')
   panel.id='lobby'
   panel.setAttribute('aria-labelledby','roomTitle')
@@ -22,7 +22,7 @@ export function createLobby() {
   const storageKey='happy-toy'
   try { input.value=localStorage.getItem(storageKey) || '' } catch {}
   if(!input.value) input.value=O.names[Math.floor(Math.random()*O.names.length)]+Math.floor(Math.random()*100)
-  let net=null, failed=false
+  let net=null, failed=false, resultsTimer
 
   function refresh() {
     const phase=failed?'closed':net?.phase
@@ -31,6 +31,8 @@ export function createLobby() {
     retry.hidden=phase!=='closed'
     get('h2').textContent=ranking?O.ended:phase==='playing'?(net.late?O.late:O.playing):O.title
     get('p').textContent=net?.lobby.players.length && !ranking?O.connected:''
+    const mine=ranking && ranking.find(f=>f.id===net.id)
+    if(mine) get('p').textContent=mine.place===1?O.winner:mine.hp?'':O.out(mine.place)
     list.replaceChildren()
     for(const f of ranking || net?.lobby.players || []) {
       const li=document.createElement('li')
@@ -64,14 +66,30 @@ export function createLobby() {
     refresh()
     if(failed) return
     const current=net
-    for(const event of ['welcome','lobby','start','end','close']) {
-      net.on(event,()=>{
-        if(net===current) refresh()
-      })
+    function on(event,fn) {
+      current.on(event,msg=>{ if(current===net) fn(msg) })
     }
+    on('welcome',refresh)
+    on('lobby',()=>{ if(panel.open) refresh() })
+    on('start',round=>{
+      panel.close()
+      start(net,round)
+    })
+    function finish() {
+      clearTimeout(resultsTimer)
+      stop()
+      refresh()
+    }
+    on('end',()=>{
+      if(panel.open) finish()
+      else resultsTimer=setTimeout(finish,O.finalMs)
+    })
+    on('close',finish)
   }
 
   function leave() {
+    clearTimeout(resultsTimer)
+    stop()
     net?.close()
     net=null
     failed=false
@@ -82,7 +100,8 @@ export function createLobby() {
   retry.onclick=join
   form.onsubmit=event=>{event.preventDefault(); join()}
   return {
-    open(){ if(!panel.open) {refresh(); input.select()} },
+    open(){ if(!panel.open && !net) {refresh(); input.select()} },
+    get id(){return net?.id},
     get active(){return panel.open || !!net},
     get phase(){return failed?'closed':net?.phase || (panel.open?'name':'idle')},
     get players(){return net?.lobby.players || []},

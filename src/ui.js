@@ -51,6 +51,8 @@ export function createUi() {
       <div class="pill" id="kills" aria-label="${TEXT.kills}">${skull}<span></span></div>
       <div id="weapon" class="pill"><small>${ARMS.hint}</small><span></span></div>
       <div id="practice" hidden>${MODES.controls.map(line=>`<div>${line}</div>`).join('')}</div>
+      <button id="exit" hidden>${ONLINE.exit}</button>
+      <div id="placement" hidden></div>
       <div id="combo" role="status"></div>
       <div class="pill" id="time" aria-label="${TEXT.seconds}">${timer}<span></span></div>
       <div class="pill" id="lives" aria-label="${TEXT.lives}">${heart.repeat(RULES.lives)}</div>
@@ -78,6 +80,13 @@ export function createUi() {
     hud.hidden=!playing
     app.classList.toggle('playing',playing)
     const practice=state.mode===MODES.training
+    const arena=state.mode===MODES.online
+    get('exit').hidden=!arena
+    get('placement').hidden=true
+    get('count').classList.toggle('online',arena)
+    if(arena) get('count').removeAttribute('aria-label')
+    else get('count').setAttribute('aria-label',TEXT.gifts)
+    get('weapon').hidden=false
     get('time').hidden=practice
     get('lives').hidden=practice
     get('practice').hidden=!practice
@@ -102,7 +111,7 @@ export function createUi() {
   }
   const hearts=[...get('lives').children]
   const ctx=get('map').getContext('2d')
-  function update({state,player,enemies,gifts,drops}) {
+  function update({online,state,player,enemies,gifts,drops}) {
     const weapon=get('weapon').lastElementChild
     const name=ARMS.names[state.weapon], held=state.weapon>=D.start
     const label=held?D.ammo(name,state.ammo):name
@@ -110,7 +119,13 @@ export function createUi() {
     if(weapon.textContent!==label) weapon.textContent=label
     if(weapon.previousElementSibling.textContent!==key) weapon.previousElementSibling.textContent=key
     const seconds=Math.ceil(state.time)
-    const score=state.collected+' / '+state.total
+    const arena=state.mode===MODES.online
+    const score=arena?ONLINE.alive(state.alive):state.collected+' / '+state.total
+    if(arena) {
+      get('placement').hidden=!state.place
+      get('weapon').hidden=!!state.place
+      if(state.place) get('placement').textContent=ONLINE.out(state.place)
+    }
     if(kills.textContent!==String(state.kills)) kills.textContent=state.kills
     if(count.textContent!==score) count.textContent=score
     if(clock.textContent!==String(seconds)) {
@@ -119,7 +134,7 @@ export function createUi() {
     }
     if(hint.textContent!==state.hint) hint.textContent=state.hint
     hearts.forEach((h,i)=>h.classList.toggle('empty',i>=state.lives))
-    drawMap(ctx,player,enemies,gifts,drops,state.remaining,MAPS[state.map])
+    drawMap(ctx,state.follow || player,arena?online.targets:enemies,gifts,drops,state.remaining,MAPS[state.map])
   }
   function selector(id,choose) {
     const cards=[...get(id).children]
@@ -129,7 +144,7 @@ export function createUi() {
       card.blur()
     })
   }
-  return {screen,update,combo,onMap:choose=>selector('maps',choose),onMode:choose=>{
+  return {screen,update,combo,onExit:leave=>get('exit').onclick=leave,onMap:choose=>selector('maps',choose),onMode:choose=>{
     selector('modes',index=>{
       choose(index)
       const online=index===MODES.online

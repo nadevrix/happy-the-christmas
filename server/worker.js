@@ -106,7 +106,7 @@ export class Arena extends DurableObject {
       this.endsAt = null
     } else if (this.phase === 'waiting' && this.players.size >= 2) {
       this.phase = 'countdown'
-      this.endsAt = Date.now() + seconds(this.env.COUNTDOWN_SECONDS, 60) * 1000
+      this.endsAt = Date.now() + seconds(this.env.COUNTDOWN_SECONDS, 30) * 1000
       this.timer = setTimeout(() => this.start(), this.endsAt - Date.now())
     }
   }
@@ -158,7 +158,18 @@ export class Arena extends DurableObject {
       round.move(id, msg)
     } else if (msg.type === 'action' && typeof msg.action?.type === 'string') {
       const actor = msg.id ?? id
-      if (round.controls(id, actor)) this.broadcast({ type: 'action', id: actor, action: msg.action }, id)
+      if (!round.controls(id, actor)) return
+      const event = { type: 'action', id: actor, action: msg.action }
+      if (msg.action.type === 'pickup') {
+        // Only the first claim equips a weapon. Echo it to the winner as well.
+        const drop = msg.action.data?.dropId
+        if (!Number.isSafeInteger(drop) || drop < 0 || round.claimed.has(drop)) return
+        round.claimed.add(drop)
+        this.broadcast(event)
+      } else if (msg.action.type === 'toyHit') {
+        const host = this.players.get(round.host)
+        if (host) this.send(host, event)
+      } else this.broadcast(event, id)
     }
   }
 

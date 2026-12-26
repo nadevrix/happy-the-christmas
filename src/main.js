@@ -29,7 +29,7 @@ async function start() {
     for(let t=Math.min(delta,game.state.time);t>0 && game.state.phase==='playing';t-=1/60) {
       game.update(Math.min(t,1/60))
     }
-    game.online.tick()
+    game.online.frame(Math.min(delta,0.2))
     tempo(game.state)
     if(game.state.phase==='playing') ui.update(game)
     scene.update(Math.min(0.2,delta),now/1000,game.state)
