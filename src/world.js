@@ -1,6 +1,6 @@
 // Moonlit snowfield, soft ground shadows, cabins and the lantern-marked boundary.
 import * as T from 'three'
-import { RULES, VIEW } from './config.js'
+import { RULES, VIEW, WEATHER } from './config.js'
 import { group, batch, part, box, ball, cylinder, paint, randomStream } from './shapes.js'
 import { glow, radialTexture } from './trees.js'
 
@@ -58,7 +58,8 @@ function paintRing(radius) {
 export function world(scene) {
   scene.background=new T.Color(VIEW.fog)
   scene.fog=new T.Fog(VIEW.fog,VIEW.fogNear,VIEW.fogFar)
-  scene.add(new T.HemisphereLight(0xb6c9ff,0x8954a9,1.465))
+  const ambient=new T.HemisphereLight(0xb6c9ff,0x8954a9,1.465)
+  scene.add(ambient)
   const moon=new T.DirectionalLight(VIEW.moon,1.63)
   moon.position.set(-18,34,18)
   moon.castShadow=true
@@ -73,6 +74,8 @@ export function world(scene) {
   scene.add(fill)
   scene.add(warm)
   const field=new T.Mesh(new T.CircleGeometry(80,96),new T.MeshLambertMaterial({color:0x9cbaff}))
+  const ground=field.material
+  const ice=new T.MeshPhongMaterial({specular:WEATHER.iceSpecular,shininess:WEATHER.iceShine})
   field.rotation.x=-Math.PI/2
   field.receiveShadow=true
   scene.add(field)
@@ -99,7 +102,14 @@ export function world(scene) {
     scene.add(hut)
   }
   border(scene)
-  return (menu,angle,camera)=>{
+  return (menu,angle,camera,map)=>{
+    scene.fog.color.set(map.fog)
+    scene.background.set(map.fog)
+    moon.color.set(map.light)
+    ambient.color.set(map.ambient)
+    field.material=map.friction?ice:ground
+    field.material.color.set(map.floor)
+    banks.visible=!map.friction
     const a=menu?angle:0
     warm.position.set(Math.sin(a)*2.48,2.24,Math.cos(a)*2.48)
     fill.intensity=menu?1.66:0.5

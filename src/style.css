@@ -174,3 +174,24 @@ h1.lost {font-size:calc(6 * var(--unit))}
 #weapon {top:auto; bottom:var(--pad); left:var(--pad); height:auto; padding:10px 19px; border-radius:16px; font-size:clamp(15px,1.75vw,26px); flex-direction:column; align-items:flex-start;gap:2px}
 #weapon small {font:800 12px Nunito; color:#ffdc73; text-transform:uppercase; letter-spacing:.09em}
 @media(max-width:960px){#hint{bottom:calc(var(--pad) + 120px)}}
+
+/* Map selection shares the menu camera and previews each sky. */
+#maps {display:flex; gap:.6em; margin:0 0 1.35em; font-size:calc(1.4 * var(--unit))}
+#maps button {
+  color:white; font-family:"Lilita One",sans-serif; font-weight:400; flex-direction:column;
+  font-size:inherit; border-radius:.8em; border:2px solid #b7d4ff80; width:9.7em; height:4.65em;
+  background:linear-gradient(#3558a2,#101636); text-shadow:0 2px 4px #0a143a;
+  box-shadow:0 .18em .28em #08062366; transition:transform .15s;
+}
+#maps button:nth-child(2){background:linear-gradient(#ea92aa,#334c80)}
+#maps button:nth-child(3){background:linear-gradient(#ec5620,#600e27)}
+#maps b {font:700 2.1em/1.22 sans-serif; color:#ffecb4}
+#maps button:hover {transform:translateY(-3px)}
+#maps button[aria-pressed=true] {border-color:#ffda54; box-shadow:0 0 0 2px #ffbb31,0 3px 12px #091336}
+#menu {--unit:min(1vw,1.31vh)}
+#menu #story {margin-bottom:1em}
+#menu #keys {margin-top:2.2em; grid-template-columns:auto auto; row-gap:.48em}
+#menu #keys>div:last-child{grid-column:1/-1}
+@media(max-aspect-ratio:11/10) {
+  #menu {--unit:min(1.42vw,.78vh)}
+}

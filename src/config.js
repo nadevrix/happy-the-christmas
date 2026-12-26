@@ -159,3 +159,17 @@ export const ACTING={
   chainRadius:0.024, ornament:0.222, stripe:0.065, brandish:0.53, weaponAngle:0.46,
   throwYaw:1.73, lobPitch:1.23, follow:-0.46, reachBack:0.36,
 }
+
+export const MAPS=[
+  {name:'Silent Night',icon:'☾',sky:[0x907cc8,0x334984,0x0c153e],fog:VIEW.fog,light:VIEW.moon,ambient:0xb6c9ff,
+   floor:0x9cbaff,friction:0,trees:RULES.trees,gifts:RULES.gifts,enemies:RULES.enemies,rivals:FACTIONS.rivals},
+  {name:'Frozen Lake',icon:'❄',sky:[0xffb259,0xdd638f,0x502773],fog:0xf1a3be,light:0xffd9ac,ambient:0xc5eaff,
+   floor:0xc2f7ff,friction:2.7,trees:RULES.trees.filter((_,i)=>i%3===0),
+   gifts:[[0,10],[10,14],[18,1],[11,-11],[0,-18],[-11,-12],[-18,0],[-10,9]],
+   enemies:[[5,7],[-12,4],[15,-3],[-5,-12],[-12,-6]],rivals:FACTIONS.rivals},
+  {name:'Workshop on Fire',icon:'♨',sky:[0xff7716,0xc41e25,0x470514],fog:0xff7024,light:0xff9951,ambient:0xff8670,
+   floor:0xcf8473,friction:0,embers:true,trees:RULES.trees,gifts:RULES.gifts,
+   enemies:[...RULES.enemies,[12,7],[-7,-1],[3,-15]],
+   rivals:[...FACTIONS.rivals,[-11,11],[8,-9],[15,6]]},
+]
+export const WEATHER={ember:0xffbe40,rise:2.35,iceShine:82,iceSpecular:0xb4ecff,fireTint:0xff6644}

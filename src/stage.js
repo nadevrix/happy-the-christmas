@@ -2,7 +2,7 @@
 import * as T from 'three'
 import { stunts as createStunts } from './stunts.js'
 import { equip, poseToy, posePlayer } from './acting.js'
-import { ACTING as P, JUMP as J, VIEW, RULES, MODELS, FACTIONS } from './config.js'
+import { MAPS, ACTING as P, JUMP as J, VIEW, RULES, MODELS, FACTIONS } from './config.js'
 import { group } from './shapes.js'
 import { candyCane } from './cane.js'
 import { present, sleigh as sleighBase } from './characters.js'
@@ -108,7 +108,20 @@ export function stage(renderer,models) {
       return toy
     })
   }
-  const enemies=[...faction('enemy',RULES.enemies),...faction('rival',FACTIONS.rivals)]
+  const enemies=[]
+  const pools=[
+    [faction('enemy',MAPS.reduce((a,m)=>m.enemies.length>a.length?m.enemies:a,[])),'enemies'],
+    [faction('rival',MAPS.reduce((a,m)=>m.rivals.length>a.length?m.rivals:a,[])),'rivals'],
+  ]
+  function selectMap(map) {
+    enemies.length=0
+    for(const [pool,key] of pools) pool.forEach((toy,i)=>{
+      toy.home=map[key][i]
+      toy.visible=!!toy.home
+      if(toy.visible) enemies.push(toy)
+    })
+  }
+  selectMap(MAPS[0])
   const gifts=RULES.gifts.map(([x,z])=>{
     const gift=prop(playing,models.create('gift'),x,z)
     shadow(gift,1.74)
@@ -151,11 +164,12 @@ export function stage(renderer,models) {
     }
     if(topper) topper.rotation.y=menu?angle:0
     if(lights) lights.material.opacity=0.66+Math.sin(time*VIEW.twinkle)*0.15
-    setLighting(menu,angle,camera)
-    trees.update(camera,player.position,menu)
-    snowfall(dt,time,camera,menu)
+    const map=MAPS[state.map]
+    setLighting(menu,angle,camera,map)
+    trees.update(camera,player.position,menu,map)
+    snowfall(dt,time,camera,menu,map)
     models.update(dt)
     renderer.render(scene,camera)
   }
-  return {player,enemies,gifts,gear:swing.gear,particles,blood,stunts,forest:trees,update}
+  return {selectMap,player,enemies,gifts,gear:swing.gear,particles,blood,stunts,forest:trees,update}
 }

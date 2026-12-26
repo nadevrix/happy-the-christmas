@@ -1,5 +1,5 @@
 // Title art, menus, sound control, in-game counters and the live compass map.
-import { TEXT, RULES, ARMS, FACTIONS, COMBAT } from './config.js'
+import { TEXT, RULES, MAPS, ARMS, FACTIONS, COMBAT } from './config.js'
 import { toggleSound } from './sound.js'
 
 const svg=(body,view='0 0 32 32')=>`<svg viewBox="${view}" aria-hidden="true">${body}</svg>`
@@ -36,12 +36,13 @@ export function createUi() {
       <h1>${hat}<span></span> <span></span><i>${spark}</i><i>${spark}</i><i>${spark}</i></h1>
       <div id="warning">${TEXT.warning}</div>
       <p id="story"></p>
+      <div id="maps">${MAPS.map((m,i)=>`<button type="button" aria-pressed="${i===0}"><b aria-hidden="true">${m.icon}</b>${m.name}</button>`).join('')}</div>
       <button id="play" disabled>${triangle}<span>${TEXT.loading}</span></button>
       <div id="keys"><div><kbd>WASD</kbd><small>${TEXT.or}</small><kbd>←↑↓→</kbd> ${TEXT.move}</div>
         <div><kbd>${TEXT.shift}</kbd> ${TEXT.run}</div>
         <div class="attack"><kbd>${TEXT.space}</kbd> ${TEXT.jump}</div>
         <div><kbd>${TEXT.strike}</kbd><small>${TEXT.or}</small><kbd>${TEXT.mouse}</kbd> ${TEXT.attack}</div>
-        <div><kbd>R</kbd> ${TEXT.restart}</div>
+        <div><kbd>${ARMS.hint}</kbd> · R ${TEXT.restart}</div>
       </div>
     </section>
     <section id="hud" hidden>
@@ -106,16 +107,23 @@ export function createUi() {
     }
     if(hint.textContent!==state.hint) hint.textContent=state.hint
     hearts.forEach((h,i)=>h.classList.toggle('empty',i>=state.lives))
-    drawMap(ctx,player,enemies,gifts,state.remaining)
+    drawMap(ctx,player,enemies,gifts,state.remaining,MAPS[state.map])
   }
-  return {screen,update,combo,onPlay(callback){
+  return {screen,update,combo,onMap(choose){
+    const cards=[...get('maps').children]
+    cards.forEach((card,i)=>card.onclick=()=>{
+      choose(i)
+      cards.forEach(other=>other.setAttribute('aria-pressed',String(other===card)))
+      card.blur()
+    })
+  },onPlay(callback){
     play.onclick=callback
     play.disabled=false
     screen({phase:'start'})
   }}
 }
 
-function drawMap(ctx,player,enemies,gifts,remaining) {
+function drawMap(ctx,player,enemies,gifts,remaining,map) {
   ctx.setTransform(1,0,0,1,160,160)
   ctx.clearRect(-160,-160,320,320)
   const scale=144/RULES.radius
@@ -125,7 +133,7 @@ function drawMap(ctx,player,enemies,gifts,remaining) {
     ctx.fillStyle=color
     ctx.fill()
   }
-  for (const [x,z] of RULES.trees) dot({x,z},5,'#8eacd25e')
+  for (const [x,z] of map.trees) dot({x,z},5,'#8eacd25e')
   ctx.fillStyle=remaining?'#58e2a9':'#ffce43'
   ctx.beginPath()
   ctx.moveTo(0,-22)

@@ -63,7 +63,7 @@ export function forest(scene,models) {
     setHidden=(i,hidden)=>{trees[i].visible=!hidden}
   } else setHidden=instances(scene,model,transforms,true)
 
-  function update(camera,player,menu) {
+  function update(camera,player,menu,map) {
     const {x,z} = camera.position
     const dx=player.x-x, dz=player.z-z
     const length=dx*dx+dz*dz
@@ -75,8 +75,8 @@ export function forest(scene,models) {
     obstacles.forEach((tree,i)=>{
       const t=((tree.x-x)*dx+(tree.z-z)*dz)/length
       const d=Math.hypot(tree.x-x-dx*t,tree.z-z-dz*t)
-      const hide=menu ? Math.hypot(tree.x,tree.z)<VIEW.menu.distance+2 || Math.hypot(tree.x-x,tree.z-z)<10 :
-        t>-0.25 && t<1.04 && d<MODELS.tree.height*0.32
+      const hide=!map.trees.includes(RULES.trees[i]) || (menu ? Math.hypot(tree.x,tree.z)<VIEW.menu.distance+2 || Math.hypot(tree.x-x,tree.z-z)<10 :
+        t>-0.25 && t<1.04 && d<MODELS.tree.height*0.32)
       if(hide!==tree.hidden) setHidden(i,hide)
       tree.hidden=hide
     })

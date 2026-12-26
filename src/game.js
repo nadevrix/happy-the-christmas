@@ -1,7 +1,7 @@
 // Run state, keyboard controls, collisions, enemy pursuit and the two endings.
 import { strike } from './attacks.js'
 import * as T from 'three'
-import { RULES as R, TEXT, KEYS, COMBAT as C, ARMS as A, ACTING as P, GORE, JUMP as J, FACTIONS as F } from './config.js'
+import { RULES as R, MAPS, TEXT, KEYS, COMBAT as C, ARMS as A, ACTING as P, GORE, JUMP as J, FACTIONS as F } from './config.js'
 import { playSound, unlock, squish } from './sound.js'
 
 const origin = {x:0,z:0,r:R.goalRadius}
@@ -22,15 +22,19 @@ function keepClear(position,radius,obstacles) {
   position.clampLength(0,R.radius-radius)
 }
 
-export function createGame({player,enemies,gifts,gear,forest,particles,blood,stunts},ui) {
+export function createGame({selectMap,player,enemies,gifts,gear,forest,particles,blood,stunts},ui) {
   const initial = {
     remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
     safe:0, hint:'', hintTime:0, step:0, speed:0, shake:0, swing:0, slow:0,
     weapon:0, flinch:0, lunge:0, heading:0, air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
   }
-  const state = {...initial,phase:'start'}
+  const state = {...initial,phase:'start',map:0}
   const keys=new Set(), position=player.position
-  const obstacles=[origin,R.sleigh,...forest.obstacles]
+  let obstacles=[]
+  const velocity=new T.Vector3()
+  ui.onMap(index=>{
+    if(state.phase!=='playing') state.map=index
+  })
   const push=new T.Vector3()
   let knock=0, elapsed=0, nearTree=false
   function hint(text,seconds=R.hintSeconds) {
@@ -42,6 +46,10 @@ export function createGame({player,enemies,gifts,gear,forest,particles,blood,stu
     unlock()
     keys.clear()
     Object.assign(state,initial,{phase:'playing'})
+    const map=MAPS[state.map]
+    selectMap(map)
+    obstacles=[origin,R.sleigh,...forest.obstacles.filter((_,i)=>map.trees.includes(R.trees[i]))]
+    velocity.set(0,0,0)
     knock=elapsed=0
     nearTree=false
     position.set(R.spawn[0],0,R.spawn[1])
@@ -56,7 +64,7 @@ export function createGame({player,enemies,gifts,gear,forest,particles,blood,stu
       enemy.rotation.y=0
     })
     gifts.forEach((gift,i)=>{
-      const [x,z]=R.gifts[i]
+      const [x,z]=map.gifts[i]
       gift.position.set(x,0,z)
       gift.visible=true
     })
@@ -148,12 +156,17 @@ export function createGame({player,enemies,gifts,gear,forest,particles,blood,stu
       const t=Math.min(dt,knock)
       position.addScaledVector(push,(2*knock-t)*t/(R.knockTime**2))
       knock-=t
-    } else if(length) {
-      state.speed=down('run')?R.sprint:R.walk
+      velocity.set(0,0,0)
+    } else {
+      const speed=down('run')?R.sprint:R.walk
+      const friction=MAPS[state.map].friction
+      const amount=friction?1-Math.exp(-friction*dt):1
+      velocity.x+=(x*speed/(length||1)-velocity.x)*amount
+      velocity.z+=(z*speed/(length||1)-velocity.z)*amount
+      position.addScaledVector(velocity,dt)
+      state.speed=velocity.length()
       state.step+=state.speed*dt*R.stride
-      position.x+=dt*x*state.speed/length
-      position.z+=dt*z*state.speed/length
-      face(player,x,z,dt)
+      if(length) face(player,x,z,dt)
     }
     if(state.lunge>0) {
       const step=A.thrust*Math.min(dt,state.lunge)/A.thrustTime
