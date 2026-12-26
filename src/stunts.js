@@ -124,5 +124,5 @@ export function stunts(scene) {
       m.material.opacity=1-t
     })
   }
-  return {update,animate,stomp,trail,whirl,explode,launch,slice,clear:()=>active.forEach(remove)}
+  return {copy,update,animate,stomp,trail,whirl,explode,launch,slice,clear:()=>active.forEach(remove)}
 }

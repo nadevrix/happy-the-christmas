@@ -1,5 +1,5 @@
 // Title art, menus, sound control, in-game counters and the live compass map.
-import { TEXT, RULES, MAPS, ARMS, FACTIONS, COMBAT } from './config.js'
+import { TEXT, DROPS as D, RULES, MAPS, ARMS, FACTIONS, COMBAT } from './config.js'
 import { toggleSound } from './sound.js'
 
 const svg=(body,view='0 0 32 32')=>`<svg viewBox="${view}" aria-hidden="true">${body}</svg>`
@@ -94,9 +94,13 @@ export function createUi() {
   }
   const hearts=[...get('lives').children]
   const ctx=get('map').getContext('2d')
-  function update({state,player,enemies,gifts}) {
+  function update({state,player,enemies,gifts,drops}) {
     const weapon=get('weapon').lastElementChild
-    if(weapon.textContent!==ARMS.names[state.weapon]) weapon.textContent=ARMS.names[state.weapon]
+    const name=ARMS.names[state.weapon], held=state.weapon>=D.start
+    const label=held?D.ammo(name,state.ammo):name
+    const key=held?D.slot:state.ammo?D.stored:ARMS.hint
+    if(weapon.textContent!==label) weapon.textContent=label
+    if(weapon.previousElementSibling.textContent!==key) weapon.previousElementSibling.textContent=key
     const seconds=Math.ceil(state.time)
     const score=state.collected+' / '+state.total
     if(kills.textContent!==String(state.kills)) kills.textContent=state.kills
@@ -107,7 +111,7 @@ export function createUi() {
     }
     if(hint.textContent!==state.hint) hint.textContent=state.hint
     hearts.forEach((h,i)=>h.classList.toggle('empty',i>=state.lives))
-    drawMap(ctx,player,enemies,gifts,state.remaining,MAPS[state.map])
+    drawMap(ctx,player,enemies,gifts,drops,state.remaining,MAPS[state.map])
   }
   return {screen,update,combo,onMap(choose){
     const cards=[...get('maps').children]
@@ -123,7 +127,7 @@ export function createUi() {
   }}
 }
 
-function drawMap(ctx,player,enemies,gifts,remaining,map) {
+function drawMap(ctx,player,enemies,gifts,drops,remaining,map) {
   ctx.setTransform(1,0,0,1,160,160)
   ctx.clearRect(-160,-160,320,320)
   const scale=144/RULES.radius
@@ -143,6 +147,10 @@ function drawMap(ctx,player,enemies,gifts,remaining,map) {
   ctx.fillRect(-4,10,8,7)
   for (const gift of gifts) if(gift.visible) dot(gift.position,9,'#ffcf47')
   for (const enemy of enemies) if(enemy.visible) dot(enemy.position,enemy.chasing?9:7,enemy.role==='rival'?FACTIONS.mapColor:'#ff4861')
+  for(const d of drops) if(d.visible) {
+    dot(d.position,D.dot,D.marker)
+    dot(d.position,D.center,D.inner)
+  }
   ctx.translate(player.position.x*scale,player.position.z*scale)
   ctx.rotate(-player.rotation.y)
   ctx.beginPath()

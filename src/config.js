@@ -193,5 +193,34 @@ export const MUSIC={
   glock:[[1,0.049,0.48],[2.01,0.014,0.21],[3.07,0.006,0.11]],
   bass:0.076, bassDecay:0.23, chord:0.023, chordDecay:0.14,
   bells:[3137,4171,5423,6091], bellVolume:0.006, bellDecay:0.087, accent:0.46,
-  squeak:[630,1460,0.105,0.068], pop:[820,89,0.13,0.16],
+  shot:[510,95,0.096,0.15,'triangle'], squeak:[630,1460,0.105,0.068], pop:[820,89,0.13,0.16],
+}
+
+export const DROPS={
+  first:1.2, interval:8, count:4, altitude:6, fall:2.25, offset:5.6, clearance:1.55,
+  retrieve:6.4, pickup:1.48, gunScale:0.72, enemyDelay:1.4, enemyInterval:2.3,
+  enemyRange:14, enemySpeed:4.9, enemyRadius:0.82, enemyAmmo:4,
+  marker:'#2affff', dot:12, center:5, color:0x26ffff, wrap:0x8d25ec, warning:0xff3054,
+  glow:[0,0.62,0,4.3,0.95], halo:[0.88,1.06,36], canopy:[1.12,16,8,0,Math.PI*2,0,Math.PI/2],
+  canopyY:2.18, stretch:0.65, line:0.02, lines:8, knot:0.77, wobble:3.2, sway:0.18,
+  landed:'Cyan drop! Walk into it to arm up', equipped:name=>name+'! Hold attack to fire',
+  ammo:(name,n)=>name+' · '+n, slot:'5 · Ammo', stored:'1–4 Weapons · 5 Ranged', inner:'#233365', key:'Digit5', trigger:'MousePrimary',
+  start:4, gatling:4, shotgun:5, rocket:6, height:1.12, muzzle:1.23, kick:0.21,
+  angleSegments:36, opacity:0.17, rim:0.18, floor:0.048, bolt:0.125, enemyBall:0.3,
+  impact:1.18, blast:4.9, pellets:11, recoil:8.8, hitTime:0.36, jitter:0.11,
+  holes:10, patch:0.105, patchWidth:0.8, patchHeight:1.15, patchZ:0.44,
+  fireworks:[0xff487e,0xffd434,0x00ffff,0x89ff51,0xd57aff], sparks:42, duration:0.72,
+  barrelY:0.16, handle:[0,0,0,0.17,0.41,0.19], stock:[0,0.16,0.16,0.41,0.39,0.72],
+  badge:[0,0.16,0.22,0.248], tubes:[5,2,1], bore:[0.066,0.128,0.237],
+  separation:[0.15,0.145,0], barrelStart:0.39, band:0.13, lip:1.18, collar:1.17,
+  snow:[0,0.45,0.16,0.19], fuse:[0,0.47,0,0.085], cap:[0,0.4,0,0.25,0.25,0.19],
+  guns:[
+    {name:'Snowball Gatling', ammo:32, reach:8.5, spread:0.15, cooldown:0.105, color:0x68ebff, speed:35},
+    {name:'Nutcracker Shotgun', ammo:7, reach:10, spread:0.56, cooldown:0.62, color:0xff5047, speed:39},
+    {name:'Firework Bazooka', ammo:4, reach:25, spread:0.043, cooldown:0.92, color:0xff62e8, speed:19},
+  ],
+}
+for(const gun of DROPS.guns) {
+  ARMS.names.push(gun.name)
+  ARMS.cooldown.push(gun.cooldown)
 }

@@ -75,7 +75,7 @@ export function gore(scene,plush) {
     scene.add(mesh)
   }
 
-  function burst(pos,role) {
+  function burst(pos,role,impulse) {
     const hit=role==='player'
     const scale=hit?G.hitScale:1
     dummy.position.set(pos.x,G.splatY,pos.z)
@@ -88,7 +88,8 @@ export function gore(scene,plush) {
     stains.instanceMatrix.needsUpdate=true
     function launch(speed) {
       const a=turn(), v=random(G.spread)*speed
-      return new T.Vector3(v*Math.cos(a),random(G.lift)*speed,v*Math.sin(a))
+      const velocity=new T.Vector3(v*Math.cos(a),random(G.lift)*speed,v*Math.sin(a))
+      return impulse?velocity.add(impulse):velocity
     }
     const source=pos.clone()
     source.y=G.originHeight

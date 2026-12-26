@@ -1,7 +1,8 @@
 // Run state, keyboard controls, collisions, enemy pursuit and the two endings.
+import { disarm } from './drops.js'
 import { strike } from './attacks.js'
 import * as T from 'three'
-import { RULES as R, MAPS, TEXT, KEYS, COMBAT as C, ARMS as A, ACTING as P, GORE, JUMP as J, FACTIONS as F } from './config.js'
+import { RULES as R, DROPS as D, MAPS, TEXT, KEYS, COMBAT as C, ARMS as A, ACTING as P, GORE, JUMP as J, FACTIONS as F } from './config.js'
 import { playSound, unlock, squish, chirp } from './sound.js'
 
 const origin = {x:0,z:0,r:R.goalRadius}
@@ -22,11 +23,11 @@ function keepClear(position,radius,obstacles) {
   position.clampLength(0,R.radius-radius)
 }
 
-export function createGame({selectMap,player,enemies,gifts,gear,forest,particles,blood,stunts},ui) {
+export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,forest,particles,blood,stunts},ui) {
   const initial = {
     remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
     safe:0, hint:'', hintTime:0, step:0, speed:0, shake:0, swing:0, slow:0,
-    weapon:0, flinch:0, lunge:0, heading:0, air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
+    weapon:0, ammo:0, reserve:0, flinch:0, lunge:0, heading:0, air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
   }
   const state = {...initial,phase:'start',map:0}
   const keys=new Set(), position=player.position
@@ -48,6 +49,7 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
     Object.assign(state,initial,{phase:'playing'})
     const map=MAPS[state.map]
     selectMap(map)
+    delivery.reset()
     obstacles=[origin,R.sleigh,...forest.obstacles.filter((_,i)=>map.trees.includes(R.trees[i]))]
     velocity.set(0,0,0)
     knock=elapsed=0
@@ -55,6 +57,7 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
     position.set(R.spawn[0],0,R.spawn[1])
     player.rotation.y=Math.PI
     enemies.forEach(enemy=>{
+      disarm(enemy)
       const [x,z]=enemy.home
       enemy.wind=enemy.cheer=enemy.follow=enemy.step=0
       enemy.respawn=0
@@ -89,6 +92,7 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
       state.comboTime=C.comboWindow
       ui.combo(state.combo)
     }
+    disarm(enemy)
     chirp('pop')
     enemy.visible=false
     enemy.respawn=F.respawn
@@ -122,6 +126,10 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
   function attack() {
     if(state.phase!=='playing' || state.swing>0) return false
     state.swing=A.cooldown[state.weapon]
+    if(state.weapon>=D.start) {
+      guns.fire(state,enemies,kill,gear)
+      return true
+    }
     strike({player,enemies,state,kill,stunts,blood,gear,pushBlast(center){
       push.subVectors(position,center).setLength(A.blastPush)
       knock=R.knockTime
@@ -129,21 +137,31 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
     return true
   }
   window.addEventListener('mousedown',event=>{
-    if(event.button===C.mouseButton && !event.target.closest?.('button')) attack()
+    if(event.button===C.mouseButton && !event.target.closest?.('button')) {
+      keys.add(D.trigger)
+      attack()
+    }
+  })
+  window.addEventListener('mouseup',event=>{
+    if(event.button===C.mouseButton) keys.delete(D.trigger)
   })
   const down=action=>KEYS[action].some(key=>keys.has(key))
   window.addEventListener('keydown',event=>{
-    if(!Object.values(KEYS).flat().includes(event.code)) return
+    if(event.code!==D.key && !Object.values(KEYS).flat().includes(event.code)) return
     if(event.target.id==='sound' && KEYS.start.includes(event.code)) return
     event.preventDefault()
     if(event.repeat) return
     if(KEYS.restart.includes(event.code) || (state.phase!=='playing' && KEYS.start.includes(event.code))) begin()
+    else if(event.code===D.key && state.ammo) {
+      state.weapon=state.reserve
+      state.swing=0
+    }
     else if(KEYS.weapons.includes(event.code)) {
       state.weapon=KEYS.weapons.indexOf(event.code)
       state.swing=0
     }
     else if(KEYS.jump.includes(event.code)) jump()
-    else if(KEYS.attack.includes(event.code)) attack()
+    else if(KEYS.attack.includes(event.code)) { keys.add(event.code); attack() }
     else keys.add(event.code)
   })
   window.addEventListener('keyup',event=>keys.delete(event.code))
@@ -211,11 +229,12 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
     }
     const [x,z]=enemy.home
     const a=elapsed*R.patrolSpeed/R.patrolDistance+i*2.45
-    const target=opponent?opponent.position:enemy.chasing?position:{x:x+Math.cos(a)*R.patrolDistance,z:z+Math.sin(a)*R.patrolDistance}
+    const loot=delivery.target(enemy)
+    const target=opponent?opponent.position:loot || (enemy.chasing?position:{x:x+Math.cos(a)*R.patrolDistance,z:z+Math.sin(a)*R.patrolDistance})
     const dx=target.x-pos.x,dz=target.z-pos.z
     const winding=opponent?nearest<F.clash:(!state.safe && !state.air && d<R.hitRadius)
     enemy.wind=winding?Math.min(P.windup,enemy.wind+dt):0
-    const speed=winding?0:opponent?F.charge:enemy.chasing?R.enemySpeed:R.patrolSpeed
+    const speed=winding?0:opponent?F.charge:loot||enemy.chasing?R.enemySpeed:R.patrolSpeed
     const step=Math.min(1,dt*speed/(Math.hypot(dx,dz)||1))
     enemy.step+=step*Math.hypot(dx,dz)*P.stride
     pos.x+=dx*step
@@ -235,7 +254,11 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
       winner.follow=P.recovery
       return
     }
-    if(!state.air && !state.safe && distance(pos,position)<R.hitRadius) {
+    if(distance(pos,position)<R.hitRadius) hurt(pos)
+  }
+
+  function hurt(pos) {
+    if(state.phase==='playing' && !state.air && !state.safe) {
       state.flinch=P.flinch
       state.lives--
       state.safe=R.safeTime
@@ -274,10 +297,16 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
     state.shake=Math.max(0,state.shake-realTime)
     state.hintTime=Math.max(0,state.hintTime-dt)
     move(dt)
+    delivery.update(dt,player,enemies,obstacles,state,hint)
+    if(state.weapon>=D.start && (keys.has(D.trigger) || down('attack'))) attack()
     stunts.update(dt)
+    if(state.phase!=='playing') return
     flight(dt)
     for(const [i,enemy] of enemies.entries()) {
-      if(enemy.visible) chase(enemy,i,dt)
+      if(enemy.visible) {
+        guns.shootBack(enemy,dt,hurt)
+        chase(enemy,i,dt)
+      }
       else {
         enemy.respawn-=realTime
         if(enemy.respawn<=0) respawn(enemy)
@@ -299,5 +328,5 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
     nearTree=close
     if(!state.hintTime) state.hint=state.remaining?TEXT.guide:TEXT.home
   }
-  return {state,player,enemies,gifts,begin,attack,jump,update}
+  return {state,player,enemies,gifts,drops:delivery.drops,begin,attack,jump,update}
 }

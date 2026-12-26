@@ -1,7 +1,7 @@
 // A striped hook anchored to the mitten, with a brief crescent swing trail.
 import * as T from 'three'
 import { arsenal } from './weapons.js'
-import { ACTING as P, ARMS as A, COMBAT as C } from './config.js'
+import { DROPS as D, ACTING as P, ARMS as A, COMBAT as C } from './config.js'
 import { group, part, batch, ball } from './shapes.js'
 
 export function candyCane(player,menu=false) {
@@ -47,13 +47,16 @@ export function candyCane(player,menu=false) {
     cane.scale.y=1+intensity*(C.slashLength-1)
     trail.rotation.z=-yaw
     gear.forEach((item,i)=>{
-      item.visible=i===weapon && (i<2 || !remaining || progress<A.minThrow)
+      item.visible=i===weapon && (i>=D.start || i<2 || !remaining || progress<A.minThrow)
       if(!item.visible) return
       item.position.y=i===2?A.heldHeight:0
       item.rotation.z=C.idleTilt*(1-intensity)
       item.rotation.x=0
       grip.rotation.y=0
-      if(i===0) {
+      if(i>=D.start) {
+        item.rotation.z=0
+        item.rotation.x=-D.kick*intensity
+      } else if(i===0) {
         grip.rotation.y=yaw
         grip.position.x+=intensity*swing
         item.rotation.x=C.swingLift*intensity
