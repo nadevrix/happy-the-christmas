@@ -100,7 +100,8 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
     state.shake=GORE.shake
     state.alive=left
     state.kills=player.fighter.kills
-    hint(O.death(model.fighter.name,left))
+    state.banner=O.death(model.fighter.name,left)
+    state.bannerTime=R.hintSeconds
     if(!state.lives) {
       state.speed=0
       state.follow=targets.find(other=>other.fighter.hp)
@@ -150,7 +151,7 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
     state.time=Math.max(0,(net.round.endsAt-net.now())/1000)
     delivery.update(dt,player,[],obstacles,state,hint)
     if(net.isHost) stepToys(dt,bots.values(),actors,net,state,clear)
-    if(!state.hintTime) state.hint=state.follow?O.watching(state.follow.fighter.name):O.alive(state.alive)
+    if(!state.hintTime) state.hint=state.follow?O.watching(state.follow.fighter.name):''
   }
 
   function frame(dt) {
@@ -164,6 +165,7 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
     }
     if(net.isHost) net.sendBots([...bots.values()].filter(toy=>toy.visible).map(toyPose))
     else for(const [id,toy] of bots) applyToyPose(toy,net.interpolate(id))
+    for(const model of targets) if(model.visible) model.label.position(state.follow || player)
   }
   return Object.assign(lobby,{remotes,bots,targets,frame,update,swing,report})
 }

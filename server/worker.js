@@ -90,7 +90,9 @@ export class Arena extends DurableObject {
       if (round.host === id) {
         const candidates = [...this.players.values()].filter(p => !p.late)
         const next = candidates.find(p => round.fighters.get(p.id).hp) || candidates[0]
-        round.host = next?.id ?? null
+        // Late arrivals cannot simulate bots. Release them to the next lobby.
+        if (!next) return this.end()
+        round.host = next.id
         this.broadcast({ type: 'host', host: round.host, list: [...round.poses.values()] })
       }
     }

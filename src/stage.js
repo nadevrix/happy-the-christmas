@@ -6,7 +6,7 @@ import { supplies } from './drops.js'
 import { range } from './ranged.js'
 import { stunts as createStunts } from './stunts.js'
 import { equip, poseToy, posePlayer } from './acting.js'
-import { MAPS, ACTING as P, JUMP as J, VIEW, RULES, MODELS, FACTIONS } from './config.js'
+import { MAPS, MODES, ONLINE, ACTING as P, JUMP as J, VIEW, RULES, MODELS, FACTIONS } from './config.js'
 import { group } from './shapes.js'
 import { candyCane } from './cane.js'
 import { present, sleigh as sleighBase } from './characters.js'
@@ -162,7 +162,11 @@ export function stage(renderer,models) {
     // Turn the central tree translucent only while it blocks the follow camera.
     const {x,z}=focus.position
     sleigh.visible=!(z<parking.z && z>parking.z-spec.height && Math.abs(x-parking.x)<parking.r)
-    const blocking=!menu && z<0 && camera.position.z>-2 && Math.abs(x)<3.45
+    const arena=state.mode===MODES.online
+    const clearance=ONLINE.treeClearance
+    const blocking=!menu && (arena?
+      z<clearance && camera.position.z>-clearance && Math.abs(x)<clearance:
+      z<0 && camera.position.z>-2 && Math.abs(x)<3.45)
     if(blocking!==obscured) {
       obscured=blocking
       goal.traverse(o=>{

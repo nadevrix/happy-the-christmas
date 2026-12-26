@@ -59,7 +59,7 @@ export function createLobby(start,stop) {
 
   function join() {
     const name=input.value.trim()
-    if(!name) return input.select()
+    if(!name) { input.value=''; input.focus(); return }
     try { localStorage.setItem(storageKey,name) } catch {}
     failed=false
     try { net=connect(name) } catch { failed=true }

@@ -16,7 +16,7 @@ export function label(model,fighter,color) {
   const sprite=new T.Sprite(material)
   const height=MODELS[model.skin || 'player'].height
   sprite.position.y=height+0.62
-  const width=fighter.bot?2.1:3.2
+  const width=fighter.bot?1.75:3.2
   sprite.scale.set(width,width/4,1)
   model.add(sprite)
   function paint() {
@@ -38,7 +38,16 @@ export function label(model,fighter,color) {
     map.needsUpdate=true
   }
   paint()
-  return {sprite,paint,dispose(){
+  // Limit how much of the screen a nearby label can cover during melee.
+  function position(focus) {
+    const distance=focus.position.distanceTo(model.position)
+    const proximity=1-Math.min(1,distance/5)
+    const span=width*(1-proximity*0.5)
+    sprite.scale.set(span,span/4,1)
+    const lift=model.position.z>focus.position.z?proximity:0
+    sprite.position.y=height+0.62+(model.motion?.height || 0)+lift
+  }
+  return {position,paint,dispose(){
     sprite.removeFromParent()
     material.dispose()
     map.dispose()
@@ -88,14 +97,17 @@ export function poseRemote(model,pose,dt) {
     model.rotation.y=pose.ry
     m.height=pose.y
     m.speed=pose.anim==='run'?RULES.walk:0
-    if(!m.swing && validWeapon(pose.weapon)) m.weapon=pose.weapon
+    if(!m.swing && validWeapon(pose.weapon)) {
+      m.weapon=pose.weapon
+      if(pose.anim==='swing' && m.anim!=='swing') m.swing=ARMS.cooldown[m.weapon]
+    }
+    m.anim=pose.anim
   }
   m.step+=m.speed*dt*RULES.stride
   m.flinch=Math.max(0,m.flinch-dt)
   m.swing=Math.max(0,m.swing-dt)
   model.pose(m,performance.now()/1000)
   model.equip(m.swing,m.weapon)
-  model.label.sprite.position.y=MODELS.player.height+0.62+m.height
 }
 
 export function validWeapon(weapon) {

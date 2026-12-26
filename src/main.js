@@ -1,5 +1,6 @@
 // Start the single-page game and step the simulation independently of render speed.
 import * as T from 'three'
+import { ONLINE } from './config.js'
 import { unlock, tempo } from './sound.js'
 import { createUi } from './ui.js'
 import { loadModels } from './models.js'
@@ -26,7 +27,9 @@ async function start() {
   renderer.setAnimationLoop(now=>{
     const delta=Math.max(0,(now-previous)/1000)
     previous=now
-    for(let t=Math.min(delta,game.state.time);t>0 && game.state.phase==='playing';t-=1/60) {
+    // Never replay a whole suspended tab's worth of movement or host attacks.
+    const step=game.online.active?Math.min(delta,ONLINE.maxStep):delta
+    for(let t=Math.min(step,game.state.time);t>0 && game.state.phase==='playing';t-=1/60) {
       game.update(Math.min(t,1/60))
     }
     game.online.frame(Math.min(delta,0.2))

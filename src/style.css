@@ -254,3 +254,7 @@ body:has(#lobby[open]) #menu {visibility:hidden}
   #exit {top:calc(var(--pad) + 47px); font-size:13px}
   #placement {top:calc(var(--pad) + 96px); width:max-content; max-width:94%}
 }
+#hint:empty {display:none}
+@media(min-width:680px) {
+  #count.online ~ #hint {bottom:5%; max-width:42%; text-wrap:balance}
+}

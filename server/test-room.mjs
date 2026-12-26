@@ -50,7 +50,7 @@ try {
   const host = connect('Holly', url)
   close.push(() => host.close())
   const first = inbox('Holly')
-  for (const event of ['welcome', 'lobby', 'start', 'states', 'hit', 'death', 'end']) host.on(event, first.push)
+  for (const event of ['welcome', 'lobby', 'start', 'states', 'action', 'hit', 'death', 'end']) host.on(event, first.push)
   const waiting = await first.take('welcome')
   assert.equal(waiting.phase, 'waiting')
   assert.equal(waiting.players.length, 1)
@@ -99,6 +99,25 @@ try {
   assert.deepEqual(action.action, { type: 'swing', data: { weapon: 1 } })
   assert.equal(action.id, host.id)
   console.log('late spectator received poses and action')
+
+  // Repeating a claim cannot award the same gift twice. A second serial acts
+  // as a barrier for the first two claims on this socket.
+  const claim = dropId => host.sendAction('pickup', { dropId })
+  claim(0)
+  claim(0)
+  claim(1)
+  for (const client of [first, second, third]) {
+    for (const serial of [0, 1]) {
+      const event = await client.take('action', msg => msg.action.type === 'pickup')
+      assert.equal(event.id, host.id)
+      assert.equal(event.action.data.dropId, serial)
+    }
+  }
+  second.send({ type: 'action', action: { type: 'toyHit', data: { target: bot.id } } })
+  const recoil = await first.take('action', msg => msg.action.type === 'toyHit')
+  assert.equal(recoil.id, guest.id)
+  assert.equal(recoil.action.data.target, bot.id)
+  console.log('unique weapon claims and toy hit routed to host')
 
   const forged = { type: 'hit', by: bot.id, target: host.id, dmg: 99, weapon: 3 }
   third.send({ ...forged, by: late.id })

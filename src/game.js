@@ -28,7 +28,7 @@ function keepClear(position,radius,obstacles) {
 export function createGame(scene,ui) {
   const {food,selectMap,delivery,guns,player,enemies,gifts,gear,forest,particles,blood,stunts}=scene
   const initial = {
-    place:0, follow:null, remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
+    place:0, follow:null, banner:'', bannerTime:0, remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
     safe:0, hint:'', hintTime:0, step:0, speed:0, shake:0, swing:0, slow:0,
     weapon:0, ammo:0, reserve:0, flinch:0, lunge:0, heading:0, air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
   }
@@ -341,6 +341,7 @@ export function createGame(scene,ui) {
     state.shake=Math.max(0,state.shake-realTime)
     state.hintTime=Math.max(0,state.hintTime-dt)
     if(multiplayer()) {
+      state.bannerTime=Math.max(0,state.bannerTime-dt)
       if(state.lives && online.phase==='playing') {
         move(dt)
         if(state.weapon>=D.start && (keys.has(D.trigger) || down('attack'))) attack()

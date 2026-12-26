@@ -132,7 +132,8 @@ export function createUi() {
       clock.textContent=seconds
       get('time').classList.toggle('urgent',seconds<=RULES.urgent)
     }
-    if(hint.textContent!==state.hint) hint.textContent=state.hint
+    const message=arena && state.bannerTime?state.banner:state.hint
+    if(hint.textContent!==message) hint.textContent=message
     hearts.forEach((h,i)=>h.classList.toggle('empty',i>=state.lives))
     drawMap(ctx,state.follow || player,arena?online.targets:enemies,gifts,drops,state.remaining,MAPS[state.map])
   }
