@@ -1,8 +1,8 @@
-# Slay Bells
+# Happy the Christmas
 
 The toys went feral. Get the gifts back to the sleigh. Messily.
 
-Slay Bells is a third-person 3D Christmas slasher with cartoon gore. Collect all eight gold-marked gifts and reach the sleigh beside the big tree. Choose a mode and a map on the title screen.
+Happy the Christmas is a third-person 3D Christmas slasher with cartoon gore. Collect all eight gold-marked gifts and reach the sleigh beside the big tree. Choose a mode and a map on the title screen.
 
 - **Carnage** gives you 90 seconds and three hearts. Both toy factions can hurt you, fight each other and steal weapon drops.
 - **Training** keeps the controls on screen. Practice with harmless gingerbread cookies, unlimited time and the same weapon drops.

@@ -1,4 +1,4 @@
-# Slay Bells — notes for the coding agent
+# Happy the Christmas — notes for the coding agent
 
 ## The job
 

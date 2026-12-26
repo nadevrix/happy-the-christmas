@@ -13,7 +13,7 @@ export const MODELS = {
 }
 
 export const TEXT = {
-  title: ['Slay', 'Bells'],
+  title: ['Happy the', 'Christmas'],
   story: 'The toys went feral. Get the gifts back to the sleigh. Messily.',
   warning: 'Cartoon gore', attack: 'Attack', jump:'Jump', strike:'J / F', space: 'Space', mouse: 'Left click',
   kills: 'Kills', combos: ['SLEIGH-ER!', 'HO HO NO!', 'DECK THE HALLS!'],
