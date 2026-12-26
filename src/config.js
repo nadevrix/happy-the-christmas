@@ -14,6 +14,11 @@ export const MODELS = {
 
 export const TEXT = {
   title: ['Happy the', 'Christmas'],
+  wonRound:'¡Ganaste!', died:'¡Moriste!', expired:'¡Se acabó el tiempo!',
+  delivered:'Regalos entregados', gathered:'Recogidos', best:'Mejor combo', elapsed:'Tiempo jugado',
+  menu:'Menú', cleared:'¡Todos los regalos llegaron al trineo!',
+  defeated:(name,weapon)=>`${name} te eliminó con ${weapon.toLowerCase()}.`,
+  toyNames:{enemy:'Capibara',plush3:'Peluche',llama:'Llama',rival:'Galleta'},
   story: 'Los juguetes se volvieron salvajes. Lleva los regalos al trineo. Que salpique.',
   warning: 'Violencia sangrienta de caricatura', attack: 'Atacar', jump:'Saltar', strike:'J / F', space: 'Espacio', mouse: 'Clic izquierdo',
   kills: 'Bajas', combos: ['¡TRINEO ASESINO!', '¡JO, JO, NO!', '¡DECORA CON TRIPAS!'],
@@ -31,7 +36,7 @@ export const TEXT = {
   hurry: '¡Apúrate! ¡Se acaba el tiempo!',
   won: ['Noche de paz.', 'Por fin.'], lost: ['Te abrieron', 'como regalo.'],
   victory: t => `¡Entregaste todos los regalos! Tiempo de sobra: ${t} s`,
-  timeout: '¡Se acabó el tiempo! El trineo despegó.',
+  timeout: 'El trineo despegó sin los regalos.',
   caught: '¡Los juguetes te arrancaron el último corazón!',
 }
 

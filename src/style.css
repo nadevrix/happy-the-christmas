@@ -298,3 +298,26 @@ body:has(#lobby[open]) #menu {visibility:hidden}
 .confetti i:nth-child(3n) {background:#ff4167}
 .confetti i:nth-child(3n+1) {background:#65ffe9}
 @keyframes shower {to {transform:translate(35px,98vh) rotateX(730deg) rotateZ(390deg)}}
+
+/* Keep the final clearing visible beside the Masacre verdict. */
+#solo {
+  position:absolute; top:50%; left:var(--pad); transform:translateY(-50%);
+  width:min(41vw,445px); max-height:94vh; overflow:auto;
+  padding:clamp(15px,2.4vw,34px); text-align:center;
+  background:linear-gradient(155deg,#442048f5,#111738f5 60%);
+  border:2px solid #ff718c; border-radius:25px; box-shadow:0 16px 50px #0c103888
+}
+#solo.victory {background:linear-gradient(150deg,#165467f5,#111738f5 60%); border-color:#60ffd6}
+#solo h2 {margin:0; font:clamp(32px,4.9vw,60px)/1 "Lilita One",sans-serif; color:#ff8aa2; text-shadow:0 4px #71133b}
+#solo.victory h2 {color:#81ffe4; text-shadow:0 4px #0c4757}
+#solo p {margin:.6em 0; text-wrap:balance}
+#solo dl {display:grid; grid-template-columns:1fr auto; text-align:left; margin:1em 0}
+#solo dt,#solo dd {padding:.38em .25em; border-top:1px solid #d3e9ff33}
+#solo dd {margin:0; text-align:right; color:#ffe279; font:20px "Lilita One",sans-serif}
+#solo button {border-radius:2em; padding:.55em; margin:.5em auto 0; width:100%; color:white; background:#394b7d}
+#solo button:first-of-type {background:#ffcd42; color:#32163d; font:23px "Lilita One",sans-serif; box-shadow:0 4px #d8701f}
+#solo button:hover {filter:brightness(1.16)}
+@media(max-width:680px) {
+  #solo {width:86vw; left:7vw; top:2vh; transform:none; max-height:65vh; font-size:14px}
+  #solo dl {margin:.4em 0}
+}

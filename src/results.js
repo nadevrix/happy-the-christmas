@@ -1,5 +1,5 @@
 // Shared ranking table, online podium and winner celebration.
-import { ONLINE as O, ARMS } from './config.js'
+import { ONLINE as O, ARMS, TEXT, RULES, clockText } from './config.js'
 
 function node(tag,text) {
   const el=document.createElement(tag)
@@ -54,4 +54,31 @@ export function podium(root,ranking,id) {
     shower.append(piece)
   }
   root.append(shower)
+}
+
+export function soloResults(app) {
+  const panel=node('section')
+  panel.id='solo'
+  panel.hidden=true
+  const title=node('h2'), reason=node('p'), stats=node('dl')
+  const replay=node('button',TEXT.replay), back=node('button',TEXT.menu)
+  panel.append(title,reason,stats,replay,back)
+  app.append(panel)
+  function show(state,detail) {
+    panel.hidden=!state.finished
+    if(panel.hidden) return
+    const won=state.phase==='won'
+    panel.classList.toggle('victory',won)
+    title.textContent=won?TEXT.wonRound:state.lives?TEXT.expired:TEXT.died
+    reason.textContent=won?TEXT.cleared:detail
+    stats.replaceChildren()
+    const score=[
+      [TEXT.kills,state.kills],[TEXT.best,'×'+state.bestCombo],
+      [TEXT.delivered,(won?state.collected:0)+' / '+state.total],
+      [TEXT.gathered,state.collected+' / '+state.total],
+      [TEXT.elapsed,clockText(Math.round(RULES.seconds-state.time))],
+    ]
+    for(const [label,value] of score) stats.append(node('dt',label),node('dd',value))
+  }
+  return {show,onResults(begin,menu){replay.onclick=begin; back.onclick=menu}}
 }

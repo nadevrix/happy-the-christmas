@@ -1,5 +1,6 @@
 // Title art, menus, sound control, in-game counters and the live compass map.
 import { TEXT, ONLINE, MODES, DROPS as D, RULES, MAPS, ARMS, FACTIONS, COMBAT } from './config.js'
+import { soloResults } from './results.js'
 import { toggleSound } from './sound.js'
 
 const svg=(body,view='0 0 32 32')=>`<svg viewBox="${view}" aria-hidden="true">${body}</svg>`
@@ -61,6 +62,7 @@ export function createUi() {
       <canvas id="map" width="320" height="320" aria-label="${TEXT.map}"></canvas>
     </section>
     <button id="sound" aria-label="${TEXT.soundOff}">${speaker}</button>`
+  const solo=soloResults(app)
   const get=id=>document.getElementById(id)
   const sound=get('sound'), play=get('play'), menu=get('menu'), hud=get('hud')
   sound.onclick=()=>{
@@ -77,7 +79,8 @@ export function createUi() {
     get('warning').hidden=phase!=='start'
     get('combo').getAnimations().forEach(anim=>anim.cancel())
     get('combo').textContent=''
-    menu.hidden=playing
+    solo.show(state,reason)
+    menu.hidden=playing || !!state.finished
     hud.hidden=!playing
     app.classList.toggle('playing',playing)
     const practice=state.mode===MODES.training
@@ -93,7 +96,7 @@ export function createUi() {
     get('time').hidden=practice
     get('lives').hidden=practice
     get('practice').hidden=!practice
-    if(playing) return
+    if(playing || state.finished) return
     const lines=phase==='start'?TEXT.title:TEXT[phase]
     menu.querySelectorAll('h1 span').forEach((span,i)=>{
       span.textContent=lines[i]
@@ -156,7 +159,7 @@ export function createUi() {
       card.blur()
     })
   }
-  return {screen,update,combo,onExit:leave=>get('exit').onclick=leave,onMap:choose=>selector('maps',choose),onMode:choose=>{
+  return {screen,update,combo,onResults:solo.onResults,onExit:leave=>get('exit').onclick=leave,onMap:choose=>selector('maps',choose),onMode:choose=>{
     selector('modes',index=>{
       choose(index)
       const online=index===MODES.online

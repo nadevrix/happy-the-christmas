@@ -141,7 +141,8 @@ export function stage(renderer,models) {
   })
   let obscured=false
   function update(dt,time,state) {
-    const menu=state.phase!=='playing'
+    const menu=state.phase!=='playing' && !state.finished
+    if(state.finished) blood.update(dt)
     const focus=state.follow || player
     const angle=view.update(dt,state,focus)
     playing.visible=!menu
@@ -149,10 +150,10 @@ export function stage(renderer,models) {
     else particles.update(dt,player,state)
     cast(menu,time,angle)
     if(!menu) {
-      if(!state.follow) santa(state,time)
+      if(!state.follow && !(state.finished && !state.lives)) santa(state,time)
       else player.visible=false
       swing(state.swing,state.weapon)
-      guns.aim(state.weapon)
+      guns.aim(state.finished?0:state.weapon)
       gifts.forEach((gift,i)=>{
         gift.children[0].position.y=0.19+Math.sin(time*3+i)*0.097
         gift.rotation.y=time*1.53+i
@@ -164,7 +165,7 @@ export function stage(renderer,models) {
     sleigh.visible=!(z<parking.z && z>parking.z-spec.height && Math.abs(x-parking.x)<parking.r)
     const arena=state.mode===MODES.online
     const clearance=ONLINE.treeClearance
-    const blocking=!menu && (arena?
+    const blocking=!menu && (arena || state.finished?
       z<clearance && camera.position.z>-clearance && Math.abs(x)<clearance:
       z<0 && camera.position.z>-2 && Math.abs(x)<3.45)
     if(blocking!==obscured) {

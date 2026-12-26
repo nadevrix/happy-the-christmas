@@ -148,6 +148,7 @@ export function supplies(scene,gear,models) {
       toy.prop.visible=false
       toy.prop.parent.add(gun)
       toy.gun=gun
+      toy.weapon=d.weapon
       toy.reload=D.enemyDelay
       toy.rounds=D.enemyAmmo
       d.visible=false

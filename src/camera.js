@@ -17,9 +17,9 @@ export function createCamera(renderer) {
   }
   window.addEventListener('resize',resize)
   function update(dt,state,player) {
-    const changed=menu!==(state.phase!=='playing')
-    if(changed) {
-      menu=state.phase!=='playing'
+    const orbit=state.phase!=='playing' && !state.finished
+    if(menu!==orbit) {
+      menu=orbit
       resize()
       follow.copy(player.position)
     }

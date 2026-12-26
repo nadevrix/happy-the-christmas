@@ -115,6 +115,7 @@ export function range(scene,player,stunts,blood) {
     const dir=player.position.clone().sub(toy.position)
     if(toy.reload>0 || dir.length()>D.enemyRange) return
     toy.reload=D.enemyInterval
+    const weapon=toy.weapon
     const start=toy.position.clone(), bolt=orb(D.warning,D.enemyBall)
     const core=orb(A.gold,D.stretch)
     core.position.z=D.stretch
@@ -125,7 +126,7 @@ export function range(scene,player,stunts,blood) {
       bolt.position.copy(start).addScaledVector(dir,t*D.enemyRange)
       if(bolt.position.distanceTo(player.position)<D.enemyRadius) {
         bolt.visible=false
-        hurt(start)
+        hurt(start,toy,weapon)
       }
       bolt.position.y=D.height
       bolt.rotation.y=t*D.sparks

@@ -1,4 +1,5 @@
 // Run state, keyboard controls, collisions, enemy pursuit and the two endings.
+import { weaponName } from './results.js'
 import { createOnline } from './online.js'
 import { eat } from './loot.js'
 import { disarm } from './drops.js'
@@ -28,7 +29,7 @@ function keepClear(position,radius,obstacles) {
 export function createGame(scene,ui) {
   const {food,selectMap,delivery,guns,player,enemies,gifts,gear,forest,particles,blood,stunts}=scene
   const initial = {
-    place:0, follow:null, banner:'', bannerTime:0, remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
+    finished:false, bestCombo:0, place:0, follow:null, banner:'', bannerTime:0, remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
     safe:0, hint:'', hintTime:0, step:0, speed:0, shake:0, swing:0, slow:0,
     weapon:0, ammo:0, reserve:0, flinch:0, lunge:0, heading:0, air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
   }
@@ -39,6 +40,7 @@ export function createGame(scene,ui) {
   const multiplayer=()=>state.mode===MODES.online
   const online=createOnline(scene,state,prepare,menu,hint,(pos,radius)=>keepClear(pos,radius,obstacles))
   ui.onExit(online.leave)
+  ui.onResults(begin,menu)
   const training=()=>state.mode===MODES.training
   ui.onMode(index=>{
     if(state.phase!=='playing') state.mode=index
@@ -60,7 +62,8 @@ export function createGame(scene,ui) {
   function menu() {
     keys.clear()
     state.phase='start'
-    ui.screen(state,ONLINE.story)
+    state.finished=false
+    ui.screen(state,multiplayer()?ONLINE.story:TEXT.story)
   }
   function prepare(net) {
     unlock()
@@ -100,6 +103,11 @@ export function createGame(scene,ui) {
   }
   function end(phase,reason) {
     state.phase=phase
+    state.finished=state.mode===MODES.default
+    if(state.finished) {
+      state.shake=state.speed=state.safe=0
+      if(!state.lives) blood.burst(position,'enemy')
+    }
     keys.clear()
     ui.screen(state,reason)
     playSound(phase)
@@ -109,6 +117,7 @@ export function createGame(scene,ui) {
     if(byPlayer) {
       state.kills++
       state.combo=state.comboTime>0?state.combo+1:1
+      state.bestCombo=Math.max(state.bestCombo,state.combo)
       state.comboTime=C.comboWindow
       ui.combo(state.combo)
     }
@@ -188,6 +197,7 @@ export function createGame(scene,ui) {
       }
       if(!state.lives || KEYS.restart.includes(event.code)) return
     }
+    if(state.finished && event.target.closest?.('#solo button') && ['Space','Enter'].includes(event.code)) return
     if(event.code!==D.key && !Object.values(KEYS).flat().includes(event.code)) return
     if(event.target.id==='sound' && KEYS.start.includes(event.code)) return
     event.preventDefault()
@@ -306,10 +316,10 @@ export function createGame(scene,ui) {
       winner.follow=P.recovery
       return
     }
-    if(distance(pos,position)<R.hitRadius) hurt(pos)
+    if(distance(pos,position)<R.hitRadius) hurt(pos,enemy,enemy.role==='enemy'?'dagger':'flail')
   }
 
-  function hurt(pos) {
+  function hurt(pos,attacker,weapon) {
     if(!training() && state.phase==='playing' && !state.air && !state.safe) {
       state.flinch=P.flinch
       state.lives--
@@ -323,7 +333,7 @@ export function createGame(scene,ui) {
       blood.burst(position,'player')
       squish()
       hint(TEXT.hurt)
-      if(!state.lives) end('lost',TEXT.caught)
+      if(!state.lives) end('lost',TEXT.defeated(TEXT.toyNames[attacker.skin],weaponName(weapon)))
     }
   }
 
