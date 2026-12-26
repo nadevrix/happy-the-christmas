@@ -142,6 +142,8 @@ try {
   assert.equal(end.ranking[0].hp, 3)
   assert.equal(end.ranking[0].kills, 11)
   assert.equal(end.ranking.at(-1).id, guest.id)
+  assert.equal(end.ranking.at(-1).killedBy, host.id)
+  assert.equal(end.ranking.at(-1).weapon, 1)
   assert.ok(end.endsAt - end.now >= 11950)
   console.log('eliminations and ranking OK, waiting for 12 s break')
 

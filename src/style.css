@@ -269,3 +269,32 @@ body:has(#lobby[open]) #menu {visibility:hidden}
 @media(max-width:580px) {
   #spectator {left:var(--pad); transform:none; max-width:calc(100% - 125px)}
 }
+
+/* The podium and full survival order share the lobby countdown. */
+#lobby.results {
+  width:min(94vw,830px); max-width:94vw; max-height:95vh; margin:auto; padding:20px;
+  background:linear-gradient(165deg,#304e90fa,#0d1337fa 65%); border-color:#ffdb78
+}
+#lobby.results h2 {font-size:clamp(28px,5vw,54px); margin:0 0 .12em; overflow-wrap:anywhere; text-shadow:0 3px #7d352e}
+#lobby.results p {margin:.25em; font:24px "Lilita One",sans-serif; color:#fff3cd}
+#lobby.results #leave {padding:6px 24px; background:#39477c}
+.podium {display:flex; align-items:end; justify-content:center; gap:5px; margin:14px 0}
+.podium div {
+  display:grid; width:30%; border-radius:15px 15px 5px 5px; color:#141a45;
+  background:linear-gradient(#fff,#9cc7ff); padding:8px; overflow-wrap:anywhere
+}
+.podium b {font:26px "Lilita One",sans-serif}
+.podium div:first-child {order:2; background:linear-gradient(#fff1a3,#ffb224); padding-block:17px}
+.podium div:nth-child(2) {order:1}
+.podium div:last-child {order:3; background:linear-gradient(#ffd9aa,#ec8b66)}
+.standings {max-height:38vh; overflow:auto; border-radius:12px; background:#0e173bba; scrollbar-color:#6487bc transparent}
+.standings table {border-collapse:collapse; width:100%; color:white; font-size:clamp(12px,1.45vw,16px); text-align:left}
+.standings th,.standings td {padding:.45em .75em; border-bottom:1px solid #ffffff1c}
+.standings th {position:sticky; top:0; background:#30437a; color:#cde5ff}
+.standings td:first-child,.standings td:nth-child(3) {text-align:center; color:#ffdc73}
+.standings .mine {color:#76ffde; background:#29ccaa26}
+.confetti {position:absolute; inset:0; pointer-events:none; overflow:hidden}
+.confetti i {position:absolute; width:8px; height:14px; top:-20px; background:#ffcf38; animation:shower linear infinite}
+.confetti i:nth-child(3n) {background:#ff4167}
+.confetti i:nth-child(3n+1) {background:#65ffe9}
+@keyframes shower {to {transform:translate(35px,98vh) rotateX(730deg) rotateZ(390deg)}}

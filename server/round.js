@@ -56,6 +56,8 @@ export class Round {
     if (hp) return
     this.poses.delete(target)
     this.dirty.delete(target)
+    fighter.killedBy = by
+    fighter.weapon = label(weapon)
     fighter.place = this.left--
     if (by && target !== by) this.fighters.get(by).kills++
     broadcast({ type: 'death', id: target, by, weapon: label(weapon), left: this.left })

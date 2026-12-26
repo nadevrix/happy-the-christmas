@@ -128,7 +128,7 @@ export function connect(name, url = roomUrl()) {
         break
       case 'death':
         tracks.delete(msg.id)
-        fighters.get(msg.id).place = msg.left + 1
+        Object.assign(fighters.get(msg.id), { place: msg.left + 1, killedBy: msg.by, weapon: msg.weapon })
         if (msg.by && msg.by !== msg.id) fighters.get(msg.by).kills++
         break
       case 'end':

@@ -34,7 +34,7 @@ export function stepToys(dt,toys,actors,net,state,clear) {
       toy.wind=0
       toy.follow=O.recovery
       const height=target.motion?.height ?? (target.fighter.id===net.id?state.height:0)
-      if(height<R.hitRadius) net.reportHit({by:toy.fighter.id,target:target.fighter.id,weapon:'toy'})
+      if(height<R.hitRadius) net.reportHit({by:toy.fighter.id,target:target.fighter.id,weapon:toy.role==='enemy'?'dagger':'flail'})
     }
   }
 }

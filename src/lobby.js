@@ -1,4 +1,5 @@
 // Online name entry, room membership, synchronized countdown and results.
+import { podium } from './results.js'
 import { connect } from './net.js'
 import { ONLINE as O } from './config.js'
 
@@ -13,7 +14,7 @@ export function createLobby(start,stop) {
       <button>${O.join}</button>
     </form>
     <div role="status"></div>
-    <p></p><ul></ul>
+    <p></p><ul></ul><section id="ranking"></section>
     <button id="retry">${O.retry}</button>
     <button id="leave">${O.leave}</button>`
   document.body.append(panel)
@@ -29,15 +30,22 @@ export function createLobby(start,stop) {
     const ranking=phase==='ended' && net.ranking
     form.hidden=!!phase
     retry.hidden=phase!=='closed'
-    get('h2').textContent=ranking?O.ended:O.title
-    get('p').textContent=net?.lobby.players.length && !ranking?O.connected:''
-    const mine=ranking && ranking.find(f=>f.id===net.id)
-    if(mine) get('p').textContent=mine.place===1?O.winner:mine.hp?'':O.out(mine.place)
+    const results=get('#ranking')
+    panel.classList.toggle('results',!!ranking)
+    results.replaceChildren()
     list.replaceChildren()
-    for(const f of ranking || net?.lobby.players || []) {
-      const li=document.createElement('li')
-      li.textContent=(ranking?O.result(f):f.name)+(f.id===net.id?O.me:'')
-      list.append(li)
+    get('h2').textContent=ranking?O.won(ranking[0].name):O.title
+    get('p').textContent=''
+    if(ranking) {
+      if(ranking[0].id===net.id) get('p').textContent=O.winner
+      podium(results,ranking,net.id)
+    } else {
+      if(net?.lobby.players.length) get('p').textContent=O.connected
+      for(const f of net?.lobby.players || []) {
+        const li=document.createElement('li')
+        li.textContent=f.name+(f.id===net.id?O.me:'')
+        list.append(li)
+      }
     }
     if(!panel.open) panel.showModal()
     tick()
@@ -72,7 +80,7 @@ export function createLobby(start,stop) {
       start(net,round)
     }
     on('welcome',msg=>msg.late && msg.round?enter(msg.round):refresh())
-    on('lobby',()=>{ if(panel.open) refresh() })
+    on('lobby',()=>{ if(panel.open && net.phase!=='ended') refresh() })
     on('start',enter)
     function finish() {
       clearTimeout(resultsTimer)
