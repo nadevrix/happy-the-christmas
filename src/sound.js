@@ -1,13 +1,22 @@
 // Short synthesised chimes, countdown pips and low hit notes.
-import { NOTES, GORE } from './config.js'
+import { startMusic, tone } from './music.js'
+import { NOTES, GORE, MUSIC, RULES } from './config.js'
 
 let context, master, muted=false
+let urgent=false
+export function tempo(state) {
+  urgent=state.phase==='playing' && state.time<=RULES.urgent
+}
+export function chirp(name) {
+  if(context && !muted) tone(context,master,context.currentTime,...MUSIC[name])
+}
 export function unlock() {
   if(!window.AudioContext) return
   if(!context) {
     context=new AudioContext()
     master=context.createGain()
     master.connect(context.destination)
+    startMusic(context,master,()=>urgent)
   }
   if(context.state==='suspended') context.resume()
 }

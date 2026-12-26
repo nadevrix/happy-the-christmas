@@ -173,3 +173,25 @@ export const MAPS=[
    rivals:[...FACTIONS.rivals,[-11,11],[8,-9],[15,6]]},
 ]
 export const WEATHER={ember:0xffbe40,rise:2.35,iceShine:82,iceSpecular:0xb4ecff,fireTint:0xff6644}
+
+// Original eight-bar C major score. Each entry is an eighth note, zero is a rest.
+export const MUSIC={
+  bpm:132, urgentBpm:168, subdivision:2, lookAhead:0.14, interval:35,
+  lead:[
+    [76,79,84,0,81,79,76,0],
+    [74,77,81,79,77,0,74,71],
+    [72,76,79,0,84,83,79,76],
+    [81,0,77,81,84,0,81,79],
+    [76,79,84,88,86,84,79,0],
+    [81,77,0,72,76,77,81,0],
+    [83,81,79,74,77,74,71,0],
+    [72,79,76,0,84,0,0,79],
+  ],
+  harmony:[[36,43,64,67],[31,38,59,65],[36,43,60,64],[29,36,57,60],
+    [36,43,64,67],[29,36,57,60],[31,38,59,65],[36,43,60,64]],
+  tuning:440, reference:69, octave:12, attack:0.005, floor:0.0001,
+  glock:[[1,0.049,0.48],[2.01,0.014,0.21],[3.07,0.006,0.11]],
+  bass:0.076, bassDecay:0.23, chord:0.023, chordDecay:0.14,
+  bells:[3137,4171,5423,6091], bellVolume:0.006, bellDecay:0.087, accent:0.46,
+  squeak:[630,1460,0.105,0.068], pop:[820,89,0.13,0.16],
+}

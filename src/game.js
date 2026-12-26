@@ -2,7 +2,7 @@
 import { strike } from './attacks.js'
 import * as T from 'three'
 import { RULES as R, MAPS, TEXT, KEYS, COMBAT as C, ARMS as A, ACTING as P, GORE, JUMP as J, FACTIONS as F } from './config.js'
-import { playSound, unlock, squish } from './sound.js'
+import { playSound, unlock, squish, chirp } from './sound.js'
 
 const origin = {x:0,z:0,r:R.goalRadius}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
@@ -89,6 +89,7 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
       state.comboTime=C.comboWindow
       ui.combo(state.combo)
     }
+    chirp('pop')
     enemy.visible=false
     enemy.respawn=F.respawn
     if(burst) blood.burst(enemy.position,enemy.role)
@@ -101,6 +102,7 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
     state.air=J.duration
     state.landing=0
     playSound('jump')
+    chirp('squeak')
   }
   function flight(dt) {
     state.landing=Math.max(0,state.landing-dt)
@@ -228,6 +230,7 @@ export function createGame({selectMap,player,enemies,gifts,gear,forest,particles
       const winner=victim===enemy?opponent:enemy
       kill(victim)
       winner.wind=0
+      chirp('squeak')
       winner.cheer=P.celebrate
       winner.follow=P.recovery
       return
