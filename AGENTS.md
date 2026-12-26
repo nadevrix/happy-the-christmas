@@ -16,7 +16,7 @@ Vite y Three.js con módulos JavaScript en una página estática, sin frameworks
 - Mantén los demás módulos pequeños, con una responsabilidad y un comentario inicial de una línea.
 - `index.html`, `package.json`, `package-lock.json` y `vite.config.js` definen la entrada, dependencias, puerto estricto e inventario GLB.
 - `wrangler.jsonc` define los archivos estáticos, el enlace de Arena con SQLite y los tiempos.
-- `server/worker.js` gestiona /room, plazos, anfitrión y difusión WebSocket. `server/round.js` controla participantes, círculo, corazones, muertes y clasificación.
+- `server/worker.js` gestiona /room, plazos, paquetes únicos, anfitrión y difusión WebSocket. `server/round.js` controla participantes, círculo, corazones, muertes y clasificación.
 - `src/net.js` es el cliente WebSocket con sincronización del reloj e interpolación de poses. Ver Online en README.
 - `src/lobby.js` gestiona el nombre, la conexión, la cuenta atrás y la clasificación.
 - `src/online.js` conecta sala, combate y cámara de espectador. `src/fighters.js` dibuja jugadores remotos y corazones. `src/bots.js` simula los juguetes del anfitrión y reproduce sus poses.
@@ -30,7 +30,7 @@ Vite y Three.js con módulos JavaScript en una página estática, sin frameworks
 - `src/cane.js` ajusta el arma a la mano animada, limita su tamaño y coloca el bastón del menú.
 - `src/weapons.js` construye las siete armas. `src/attacks.js` gestiona objetivos, rebotes y bombas.
 - `src/loot.js` coloca salteñas y restaura corazones.
-- `src/drops.js` gestiona paracaídas, entregas y armas de enemigos.
+- `src/drops.js` gestiona paracaídas, entregas con semilla en línea y armas de enemigos locales.
 - `src/ranged.js` gestiona puntería, disparos, cohetes, fuegos artificiales y proyectiles enemigos.
 - `src/stunts.js` anima cortes, aplastamientos, lanzamientos, estelas y explosiones.
 - `src/acting.js` construye armas de juguetes y anima las poses del jugador y los enemigos.
@@ -55,6 +55,7 @@ npm run dev  # Si localhost:5173 ya responde, usa ese servidor
 npm run build  # Obligatorio antes de dar el trabajo por terminado
 npx wrangler dev --port 8787 --var COUNTDOWN_SECONDS:3  # Sala local con dist
 node server/test-room.mjs  # Otra terminal, sala vacía
+node server/test-pages.mjs --combat  # Con la prueba anterior terminada y la sala vacía
 node ../../tools/look.mjs http://localhost:5173 --wait 3
 node ../../tools/look.mjs http://localhost:5173 --click "Jugar" --wait 4
 ```
@@ -62,6 +63,13 @@ node ../../tools/look.mjs http://localhost:5173 --click "Jugar" --wait 4
 `look.mjs` abre un navegador oculto e imprime la ruta de un JPEG, el texto visible y los errores de consola y red. Abre e inspecciona la imagen tras cada cambio visual y corrige los errores antes de continuar.
 
 Expón `window.game` con al menos `state` (fase, tiempo, vidas, regalos pendientes y bajas), `begin()`, `jump()`, `attack()` y `player` para pruebas desde la consola.
+
+## Rondas en línea
+
+- En Vite usa `VITE_ROOM_URL=ws://127.0.0.1:8787/room` al arrancar para conectar al Worker local. En Wrangler usa el origen de la página. Recompila al cambiar el cliente servido desde dist.
+- Mantén `window.game.online` con `phase`, `players`, `remotes` y `bots`. Verifica dos páginas y comprueba que ambas reciben las poses de la otra y el mismo paquete.
+- Solo el anfitrión simula juguetes y sigue haciéndolo al morir. Al cambiar de anfitrión, recupera sus poses. El servidor decide corazones, bajas y clasificación. Aísla el reinicio, la curación y las victorias por regalos de los modos locales.
+- El valor de 3 segundos es para pruebas. La configuración normal es de 30 segundos de cuenta atrás y 240 segundos por ronda.
 
 ## Prioridades y entrega
 

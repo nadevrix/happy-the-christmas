@@ -5,21 +5,22 @@
 
 Los juguetes se volvieron salvajes. Lleva los regalos al trineo. Que salpique.
 
-Juego navideño en 3D en tercera persona, con combates y violencia sangrienta de caricatura. Recoge los ocho regalos marcados en dorado y llévalos al trineo junto al árbol grande.
+Juego navideño en 3D en tercera persona, con combates y violencia sangrienta de caricatura. En los dos modos locales, recoge los ocho regalos marcados en dorado y llévalos al trineo junto al árbol grande.
 
 - **Masacre** te da 90 segundos y tres corazones. Los peluches y las galletas de jengibre pueden atacarte, pelear entre sí y robar armas.
 - **Entrenamiento** deja los controles a la vista y te permite practicar con galletas inofensivas y paquetes de armas sin límite de tiempo.
+- **En línea** enfrenta a jugadores y juguetes en Noche de paz. Gana el último en pie. La sala necesita al menos dos personas.
 
 ## Cómo jugar
 
-- Elige un modo y un mapa. Haz clic en **Jugar** o presiona **Enter**.
+- Elige un modo. En las partidas locales también eliges el mapa. Haz clic en **Jugar** o presiona **Enter**.
 - Muévete con **WASD** o las **flechas**. Mantén **Shift** para correr.
 - Salta con **Espacio** y cae encima de un juguete para aplastarlo.
-- Elige un arma con **1–4**. Ponte de frente al objetivo y ataca con **clic izquierdo**, **J** o **F**. Encadena bajas en 2,6 segundos para hacer un combo.
+- Elige un arma con **1–4**. Ponte de frente al objetivo y ataca con **clic izquierdo**, **J** o **F**. En los modos locales, encadena bajas en 2,6 segundos para hacer un combo.
 - Recoge los paquetes turquesa que caen en paracaídas para equiparte con armas a distancia. Selecciónalas con **5** y mantén presionado el ataque para disparar. El cono indica el alcance y la dispersión. La pantalla muestra la munición restante.
-- Pasa por encima de los regalos para recogerlos. El minimapa marca los regalos en dorado, los peluches en rojo, las galletas en naranja y el árbol central con un triángulo.
-- Entrega los ocho regalos para ganar. En Masacre pierdes si se acaba el tiempo o te quedas sin corazones. Esquiva los disparos rojos y aprovecha los dos segundos de protección después de cada golpe.
-- Presiona **R** para reiniciar o haz clic en **Volver a jugar** para conservar el modo y el mapa. El ícono del altavoz controla la música y los efectos.
+- Pasa por encima de los regalos dorados para recogerlos. El minimapa marca los regalos en dorado, los peluches en rojo, las galletas en naranja y el árbol central con un triángulo.
+- En Masacre pierdes si se acaba el tiempo o te quedas sin corazones. Esquiva los disparos rojos y aprovecha los dos segundos de protección después de cada golpe.
+- En una partida local, presiona **R** para reiniciar o haz clic en **Volver a jugar** para conservar el modo y el mapa. El ícono del altavoz controla la música y los efectos.
 
 ## Armas
 
@@ -55,27 +56,40 @@ Consulta [public/models/](public/models/README.md) para saber cómo incorporar l
 
 ## Online
 
-El Worker sirve `dist/` y dirige `/room` a una sala global Arena. Para probar el [cliente WebSocket](src/net.js) con una cuenta atrás corta, ejecuta
+### Entrar en una partida
+
+Elige **En línea → Jugar** y confirma tu nombre de juguete. El navegador lo recuerda para la próxima partida. La sala muestra quién está conectado. Al llegar el segundo jugador empieza una cuenta de **30 segundos** que se cancela si vuelve a quedar uno solo. Si llegas tarde, verás el tiempo y los combatientes en pie hasta la siguiente ronda.
+
+Apareces cerca del trineo con tres corazones. Usa los mismos controles de movimiento y ataque. Los personajes con nombre y corazones son rivales. Busca paquetes turquesa para equiparte. Solo el primero en recoger cada paquete obtiene el arma. En esta modalidad se juega por supervivencia, sin entregas de regalos, curaciones ni reapariciones.
+
+Al caer verás tu puesto y la cámara seguirá a un superviviente. Si se cumplen los **240 segundos**, deciden los corazones restantes, luego las bajas y por último el orden de entrada. La sala muestra la clasificación y abre otra cuenta atrás tras 12 segundos si aún hay dos personas. Pulsa **Esc** o **Salir** para desconectarte. Si se pierde la conexión, usa **Reintentar** para volver a la sala.
+
+### Probar en local
+
+El Worker sirve `dist/` y dirige `/room` a una sala global llamada Arena. Estos comandos inician una prueba con tres segundos de cuenta atrás.
 
 ```sh
 npm run build
 npx wrangler dev --port 8787 --var COUNTDOWN_SECONDS:3
 ```
 
-Abre [localhost:8787](http://localhost:8787). Con la sala vacía, ejecuta `node server/test-room.mjs` en otra terminal para probar tres conexiones, dos rondas y el cambio de anfitrión. Para usar Vite por separado, arráncalo con `VITE_ROOM_URL=ws://127.0.0.1:8787/room npm run dev`. Por defecto se usa el mismo dominio y una conexión segura en HTTPS.
+Abre [localhost:8787](http://localhost:8787) en dos ventanas. Para automatizar la prueba, cierra antes las partidas manuales y ejecuta los comandos de uno en uno en otra terminal.
 
-Para la publicación del equipo, Wrangler usa los archivos compilados y la migración SQLite de `wrangler.jsonc`. El QR debe apuntar a la página HTTPS publicada. La partida vive mientras haya conexiones.
+```sh
+node server/test-room.mjs
+node server/test-pages.mjs --combat
+```
 
-### Integración de la sala
+La primera prueba usa tres conexiones WebSocket durante dos rondas. Cubre entradas tardías, paquetes únicos, bajas, clasificación y cambio de anfitrión. La segunda abre dos páginas ocultas de Chromium y comprueba la cuenta atrás, las poses recíprocas, los juguetes y el primer paquete. Con `--combat` coloca a los jugadores frente a frente y equipa al atacante con una bala para verificar el disparo, dos golpes de katana y el modo espectador. Guarda capturas en la carpeta temporal. Si Chromium está en otra ruta, indica el ejecutable con la variable `CHROME`.
 
-1. Al elegir En línea, abre una sola conexión con `connect(nombre)`. Reserva el reinicio local para los otros modos.
-2. Actualiza la lista con `welcome` y `lobby`. Usa `textContent` para los nombres y `net.now()` para los plazos. La espera de 30 segundos se cancela si quedan menos de dos jugadores. Quien llega tarde espera la ronda siguiente.
-3. En `start`, usa `round.map` y `round.seed` para el mapa, los puestos y el botín. Identifica al jugador por `net.id`. El servidor asigna tres corazones y admite completar la sala con bots.
-4. Después de simular, envía posición, giro, arma y animación con `sendState` y muestra a los demás con `interpolate(id)`. Solo el anfitrión puede enviar bots con `sendBots` y el evento `host` permite recuperar sus poses.
-5. Calcula el tiempo restante con `round.endsAt - net.now()`. El protocolo también incluye el calendario de la tormenta en `round.ring`.
-6. Envía acciones con `sendAction` y comunica los impactos del atacante con `reportHit`. El servidor decide corazones y bajas con `hit` y `death`. Al morir, sigue a un superviviente.
-7. En `end` muestra la clasificación durante 12 segundos. Tras 240 segundos se desempata por corazones, bajas y orden de entrada. Mantén la conexión para la revancha y llama a `net.close()` al salir.
+Para usar Vite con el Worker local en marcha, inicia el cliente con `VITE_ROOM_URL=ws://127.0.0.1:8787/room npm run dev`. Por defecto el cliente conecta con el mismo dominio y usa WebSocket seguro en HTTPS. Para la publicación del equipo, Wrangler usa el nombre `happy-the-christmas`, los archivos compilados y la migración SQLite de `wrangler.jsonc`.
 
+### Sincronización
+
+- [La sala](src/lobby.js) recibe el estado inicial y la lista de nombres del [cliente WebSocket](src/net.js). El reloj se calcula con la hora del servidor. En la consola, `window.game.online` expone `phase`, `id`, `players`, `remotes` y `bots`. Los últimos dos son mapas por identificador.
+- [La ronda](src/online.js) usa la semilla del servidor para distribuir las posiciones iniciales y generar los mismos paquetes en todos los clientes. El servidor confirma quién obtiene cada paquete.
+- Cada jugador simula su movimiento y envía su pose unas 12 veces por segundo. Los demás interpolan las muestras y reproducen las acciones. El atacante detecta los impactos y los comunica con `reportHit`. [El servidor](server/round.js) controla corazones, muertes, puestos y clasificación. La detección de impactos depende del cliente y no incluye protección contra trampas.
+- El anfitrión simula los [juguetes](src/bots.js) que completan el grupo hasta 12 participantes. Recibe sus impactos por `toyHit` y transmite sus posiciones con `sendBots`, incluso si está como espectador. Si se desconecta, [el Worker](server/worker.js) transfiere la simulación y las últimas poses a otro participante. Al vaciarse la sala termina la partida.
 
 ## Créditos
 
