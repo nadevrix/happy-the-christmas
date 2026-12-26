@@ -227,7 +227,7 @@ for(const gun of DROPS.guns) {
 
 export const MODES={
   choices:['Training','Carnage'], default:1, training:0, label:'Game mode',
-  spacing:1.95, approach:2.2, practice:'Practice with harmless cookies. No clock. Try the cyan weapon drops!',
+  spacing:1.95, approach:2.2, formation:2.18, row:2.55, lanes:[0,-1,1,-2,2], practice:'Practice with harmless cookies. No clock. Try the cyan weapon drops!',
   controls:['WASD / Arrows · Move     Shift · Run     Space · Jump',
     'Click / J / F · Attack     1–4 · Weapons     5 · Ranged     R · Restart'],
   intro:'No rush! Try jumping on a cookie',

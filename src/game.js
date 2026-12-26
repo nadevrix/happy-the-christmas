@@ -234,26 +234,27 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     const [x,z]=enemy.home
     const a=elapsed*R.patrolSpeed/R.patrolDistance+i*2.45
     const loot=!training() && delivery.target(enemy)
-    const target=opponent?opponent.position:loot || (enemy.chasing?position:{x:x+Math.cos(a)*R.patrolDistance,z:z+Math.sin(a)*R.patrolDistance})
+    const patrol={x:x+Math.cos(a)*R.patrolDistance,z:z+Math.sin(a)*R.patrolDistance}
+    const practice=training() && enemy.chasing
+    let target=opponent?opponent.position:loot || (enemy.chasing?position:patrol)
+    if(practice) {
+      // Fan out in front of the camera so each cookie is an easy target.
+      const lane=MODES.lanes[i%MODES.lanes.length]
+      const row=Math.floor(i/MODES.lanes.length)
+      target={x:position.x+lane*MODES.formation,z:position.z-MODES.spacing-row*MODES.row}
+      if(Math.hypot(target.x,target.z)>R.radius-R.enemyRadius) target=patrol
+    }
     const dx=target.x-pos.x,dz=target.z-pos.z
     const winding=opponent?nearest<F.clash:(!training() && !state.safe && !state.air && d<R.hitRadius)
     enemy.wind=winding?Math.min(P.windup,enemy.wind+dt):0
-    // Keep practice targets within blade reach without hiding the player.
-    const practice=training() && target===position
     const aiming=enemy.gun && target===position && d<=D.standOff
     const speed=winding || aiming?0:practice?MODES.approach:opponent?F.charge:loot||enemy.chasing?R.enemySpeed:R.patrolSpeed
     const step=Math.min(1,dt*speed/(Math.hypot(dx,dz)||1))
     enemy.step+=step*Math.hypot(dx,dz)*P.stride
     pos.x+=dx*step
     pos.z+=dz*step
-    if(practice && !state.air) {
-      const gap=distance(pos,position)
-      if(gap<MODES.spacing) {
-        pos.x=position.x-(d?dx/d:Math.sin(a))*MODES.spacing
-        pos.z=position.z-(d?dz/d:Math.cos(a))*MODES.spacing
-      }
-    }
-    face(enemy,dx,dz,dt)
+    if(practice) face(enemy,position.x-pos.x,position.z-pos.z,dt)
+    else face(enemy,dx,dz,dt)
     keepClear(pos,R.enemyRadius,obstacles)
     if(enemy.wind<P.windup) return
     enemy.wind=0
