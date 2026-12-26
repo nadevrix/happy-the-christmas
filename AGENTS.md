@@ -8,7 +8,7 @@ Codex Community Hackathon, Santa Cruz (Bolivia), today. The challenge, from the 
 
 - **Hard deadline: handed in before 17:00 (Bolivia time).** Run `date` and plan for the time left. A small game that works beats a big one that does not.
 - What is delivered is a **gameplay video of at most 2 minutes** plus a live demo. What matters is what shows on screen in the first seconds: a clear goal, things happening, Christmas everywhere, the Tripo models visible, a win and a lose.
-- Answer the person in Spanish, short. Code, comments and on-screen text in English.
+- Answer the person in Spanish, short. Code and comments in English. On-screen text in Spanish.
 
 ## Stack and layout
 

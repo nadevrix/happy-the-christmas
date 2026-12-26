@@ -14,25 +14,25 @@ export const MODELS = {
 
 export const TEXT = {
   title: ['Happy the', 'Christmas'],
-  story: 'The toys went feral. Get the gifts back to the sleigh. Messily.',
-  warning: 'Cartoon gore', attack: 'Attack', jump:'Jump', strike:'J / F', space: 'Space', mouse: 'Left click',
-  kills: 'Kills', combos: ['SLEIGH-ER!', 'HO HO NO!', 'DECK THE HALLS!'],
+  story: 'Los juguetes se volvieron salvajes. Lleva los regalos al trineo. Que salpique.',
+  warning: 'Violencia sangrienta de caricatura', attack: 'Atacar', jump:'Saltar', strike:'J / F', space: 'Espacio', mouse: 'Clic izquierdo',
+  kills: 'Bajas', combos: ['¡TRINEO ASESINO!', '¡JO, JO, NO!', '¡DECORA CON TRIPAS!'],
   combo: (word,count)=>count>1 ? `${word} ×${count}` : word,
-  play: 'Play', replay: 'Play again', loading: 'Loading…',
-  move: 'Move', run: 'Run', or: 'or', shift: 'Shift', restart: 'Restart',
-  gifts: 'Gifts', lives: 'Lives', seconds: 'Seconds left', map: 'Forest map',
-  soundOn: 'Turn sound on', soundOff: 'Mute sound',
-  intro: 'Grab the gifts! Space jumps · J / F or click attacks',
-  guide: 'Find the gold dots on your map',
-  picked: n => n === 1 ? 'Only one gift left!' : `Gift rescued! ${n} to go`,
-  hurt: 'Ouch! Hit back with J, F or left click!',
-  home: 'All gifts found! Reach the sleigh by the tree!',
-  tree: 'Find all the gifts first!',
-  hurry: 'Hurry! Time is running out!',
-  won: ['Silent night.', 'Finally.'], lost: ['You got', 'unwrapped.'],
-  victory: t => `All gifts delivered with ${t} seconds to spare!`,
-  timeout: 'Time ran out! The sleigh took off.',
-  caught: 'The toys took your last heart!',
+  play: 'Jugar', replay: 'Volver a jugar', loading: 'Cargando…',
+  move: 'Moverse', run: 'Correr', or: 'o', shift: 'Shift', restart: 'Reiniciar',
+  gifts: 'Regalos', lives: 'Vidas', seconds: 'Segundos restantes', map: 'Mapa del bosque',
+  soundOn: 'Activar sonido', soundOff: 'Silenciar sonido',
+  intro: '¡Recoge los regalos! Espacio para saltar · J, F o clic para atacar',
+  guide: 'Busca los puntos dorados en el mapa',
+  picked: n => n === 1 ? '¡Solo falta un regalo!' : `¡Regalo rescatado! Faltan ${n}`,
+  hurt: '¡Auch! ¡Devuelve el golpe con J, F o clic izquierdo!',
+  home: '¡Ya tienes todos los regalos! ¡Ve al trineo junto al árbol!',
+  tree: '¡Primero encuentra todos los regalos!',
+  hurry: '¡Apúrate! ¡Se acaba el tiempo!',
+  won: ['Noche de paz.', 'Por fin.'], lost: ['Te abrieron', 'como regalo.'],
+  victory: t => `¡Entregaste todos los regalos! Tiempo de sobra: ${t} s`,
+  timeout: '¡Se acabó el tiempo! El trineo despegó.',
+  caught: '¡Los juguetes te arrancaron el último corazón!',
 }
 
 export const KEYS = {
@@ -135,8 +135,8 @@ export const JUMP={duration:0.79,height:2.48,radius:1.66,stretch:0.2,squash:0.38
   flat:0.065,width:1.6,ring:[0.87,1,48],ringY:0.045,ringSize:2.8,ringLife:0.46,corpseLife:1.6}
 
 export const ARMS={
-  names:['Candy Katana','Frozen Swordfish','Tree-Star Shuriken','Gift Bomb'],
-  hint:'1–4 Weapons', cooldown:[0.27,0.62,0.78,1.05],
+  names:['Katana de caramelo','Pez espada congelado','Shuriken de estrella navideña','Regalo bomba'],
+  hint:'1–4 Armas', cooldown:[0.27,0.62,0.78,1.05],
   gold:0xffcd2b, ice:0x62dcff, fin:0x2852bd, dark:0x231636, spark:0xff793e,
   guard:[0,0.2,0,0.24,0.24,0.085], hilt:[0,0,0,0.079,0.079,0.53],
   bladeBands:12, bladeStep:0.124, bladeWidth:0.17, bladeDepth:0.079, point:[0,1.84,0,0,0.116,0.28,4],
@@ -165,13 +165,13 @@ export const ACTING={
 }
 
 export const MAPS=[
-  {name:'Silent Night',icon:'☾',sky:[0x907cc8,0x334984,0x0c153e],fog:VIEW.fog,light:VIEW.moon,ambient:0xb6c9ff,
+  {name:'Noche de paz',icon:'☾',sky:[0x907cc8,0x334984,0x0c153e],fog:VIEW.fog,light:VIEW.moon,ambient:0xb6c9ff,
    floor:0x9cbaff,friction:0,trees:RULES.trees,gifts:RULES.gifts,enemies:RULES.enemies,rivals:FACTIONS.rivals},
-  {name:'Frozen Lake',icon:'❄',sky:[0xffb259,0xdd638f,0x502773],fog:0xf1a3be,light:0xffd9ac,ambient:0xc5eaff,
+  {name:'Lago helado',icon:'❄',sky:[0xffb259,0xdd638f,0x502773],fog:0xf1a3be,light:0xffd9ac,ambient:0xc5eaff,
    floor:0xc2f7ff,friction:2.7,trees:RULES.trees.filter((_,i)=>i%3===0),
    gifts:[[0,10],[10,14],[18,1],[11,-11],[0,-18],[-11,-12],[-18,0],[-10,9]],
    enemies:[[5,7],[-12,4],[15,-3],[-5,-12],[-12,-6]],rivals:FACTIONS.rivals},
-  {name:'Workshop on Fire',icon:'♨',sky:[0xff7716,0xc41e25,0x470514],fog:0xff7024,light:0xff9951,ambient:0xff8670,
+  {name:'Taller en llamas',icon:'♨',sky:[0xff7716,0xc41e25,0x470514],fog:0xff7024,light:0xff9951,ambient:0xff8670,
    floor:0xcf8473,friction:0,embers:true,trees:RULES.trees,gifts:RULES.gifts,
    enemies:[...RULES.enemies,[12,7],[-7,-1],[3,-15]],
    rivals:[...FACTIONS.rivals,[-11,11],[8,-9],[15,6]]},
@@ -208,8 +208,8 @@ export const DROPS={
   marker:'#2affff', dot:12, center:5, color:0x26ffff, wrap:0x8d25ec, warning:0xff3054,
   glow:[0,0.62,0,4.3,0.95], halo:[0.88,1.06,36], canopy:[1.12,16,8,0,Math.PI*2,0,Math.PI/2],
   canopyY:2.18, stretch:0.65, line:0.02, lines:8, knot:0.77, wobble:3.2, sway:0.18,
-  landed:'Cyan drop! Walk into it to arm up', equipped:name=>name+'! Hold attack to fire',
-  ammo:(name,n)=>name+' · '+n, slot:'5 · Ammo', stored:'1–4 Weapons · 5 Ranged', inner:'#233365', key:'Digit5', trigger:'MousePrimary',
+  landed:'¡Paquete turquesa! Acércate para armarte', equipped:name=>name+'. Mantén presionado el ataque para disparar',
+  ammo:(name,n)=>name+' · '+n, slot:'5 · Munición', stored:'1–4 Armas · 5 A distancia', inner:'#233365', key:'Digit5', trigger:'MousePrimary',
   start:4, gatling:4, shotgun:5, rocket:6, height:1.12, muzzle:1.23, kick:0.21,
   angleSegments:36, opacity:0.24, sightWidth:0.044, rim:0.18, floor:0.048, bolt:0.125, enemyBall:0.3,
   impact:1.18, blast:4.9, pellets:11, recoil:8.8, hitTime:0.36, jitter:0.11,
@@ -220,9 +220,9 @@ export const DROPS={
   separation:[0.15,0.145,0], barrelStart:0.39, band:0.13, lip:1.18, collar:1.17,
   snow:[0,0.45,0.16,0.19], fuse:[0,0.47,0,0.085], cap:[0,0.4,0,0.25,0.25,0.19],
   guns:[
-    {name:'Snowball Gatling', ammo:32, reach:8.5, spread:0.15, cooldown:0.105, color:0x68ebff, speed:35},
-    {name:'Nutcracker Shotgun', ammo:7, reach:10, spread:0.56, cooldown:0.62, color:0xff5047, speed:39},
-    {name:'Firework Bazooka', ammo:4, reach:25, spread:0.043, cooldown:0.92, color:0xff62e8, speed:19},
+    {name:'Gatling de bolas de nieve', ammo:32, reach:8.5, spread:0.15, cooldown:0.105, color:0x68ebff, speed:35},
+    {name:'Escopeta cascanueces', ammo:7, reach:10, spread:0.56, cooldown:0.62, color:0xff5047, speed:39},
+    {name:'Bazuca de fuegos artificiales', ammo:4, reach:25, spread:0.043, cooldown:0.92, color:0xff62e8, speed:19},
   ],
 }
 for(const gun of DROPS.guns) {
@@ -231,10 +231,10 @@ for(const gun of DROPS.guns) {
 }
 
 export const MODES={
-  choices:['Training','Carnage'], default:1, training:0, label:'Game mode',
-  spacing:1.95, approach:2.2, formation:2.18, row:2.55, lanes:[0,-1,1,-2,2], practice:'Practice with harmless cookies. No clock. Try the cyan weapon drops!',
-  controls:['WASD / Arrows · Move     Shift · Run     Space · Jump',
-    'Click / J / F · Attack     1–4 · Weapons     5 · Ranged     R · Restart'],
-  intro:'No rush! Try jumping on a cookie',
-  victory:'All gifts delivered! Ready for Carnage?',
+  choices:['Entrenamiento','Masacre'], default:1, training:0, label:'Modo de juego',
+  spacing:1.95, approach:2.2, formation:2.18, row:2.55, lanes:[0,-1,1,-2,2], practice:'Practica con galletas inofensivas y sin límite de tiempo. ¡Prueba las armas de los paquetes turquesa!',
+  controls:['WASD / Flechas · Moverse     Shift · Correr     Espacio · Saltar',
+    'Clic / J / F · Atacar     1–4 · Armas     5 · A distancia     R · Reiniciar'],
+  intro:'¡Sin prisa! Prueba aplastar una galleta de un salto',
+  victory:'¡Entregaste todos los regalos! ¿Todo listo para la Masacre?',
 }
