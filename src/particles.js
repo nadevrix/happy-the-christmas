@@ -1,4 +1,4 @@
-// Pooled pickup confetti, hit sparks and footprints of powder behind Santa.
+// Pooled pickup confetti and footprints of powder behind Santa.
 import * as T from 'three'
 import { VIEW } from './config.js'
 
@@ -19,9 +19,9 @@ export function effects(scene) {
     const v=new T.Vector3(Math.cos(a)*speed,(1.7+Math.random()*3.8)*(trail?0.26:1),Math.sin(a)*speed)
     pool.push({p,v,color:new T.Color(color),life:VIEW.particleLife*(trail?0.45:1),trail})
   }
-  function burst(position,hit=false) {
-    const colors=hit?[0xff3544,0xffffff]:[0xffe52c,0xff2d52,0xfffddd,0x48ffe6]
-    for(let i=0;i<(hit?VIEW.hitParticles:VIEW.pickupParticles);i++) spawn(position,colors[i%colors.length],false)
+  function burst(position) {
+    const colors=[0xffe52c,0xff2d52,0xfffddd,0x48ffe6]
+    for(let i=0;i<VIEW.pickupParticles;i++) spawn(position,colors[i%colors.length],false)
   }
   function update(dt,player,state) {
     nextTrail-=dt

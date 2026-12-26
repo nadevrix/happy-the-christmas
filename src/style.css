@@ -127,3 +127,46 @@ kbd {
   #lives {right:calc(var(--pad) + 40px); gap:1px; padding:0 6px}
   .pill svg {width:21px}
 }
+
+/* Blood-red icing drips below the title. */
+h1.start {font-size:calc(11.4 * var(--unit))}
+h1.start>svg {left:-.26em}
+h1.start i:nth-of-type(1) {right:-.88em; top:-.26em}
+h1.start i:nth-of-type(2) {right:-2.15em; top:1em}
+h1.start span:last-of-type {color:#ff1c3e; text-shadow:0 .053em #b3072b}
+h1.start span:last-of-type::after {
+  position:absolute; content:""; bottom:-.16em; left:9%; width:.066em; height:.29em;
+  border-radius:50% 50% 65% 65%; background:#c1072b;
+  box-shadow:.105em -.07em #ac0528,.54em .008em #bd0527,.624em -.064em #c1072b,
+    1.02em -.01em #bf0624,1.31em .037em #b3072b,1.57em -.065em #d1082d,1.675em .017em #c1072b;
+}
+h1.won,h1.lost {font-size:calc(7.2 * var(--unit))}
+h1.lost>svg {left:.2em}
+#warning {
+  margin-top:calc(4.7 * var(--unit)); letter-spacing:.16em; font-size:calc(1 * var(--unit));
+  text-transform:uppercase; color:#ffdae0; background:#850a2b;
+  border:1px solid #ff8b97; border-radius:1.2em; padding:.28em .95em;
+}
+#story {max-width:20em; line-height:1.32; text-wrap:balance}
+#warning:not([hidden])+#story {margin-top:calc(1 * var(--unit))}
+#keys {
+  display:grid; grid-template-columns:auto auto; row-gap:.7em;
+  margin-top:calc(3.6 * var(--unit)); text-align:left;
+}
+#keys>div:nth-child(odd) {justify-content:flex-end}
+h1.won i:nth-of-type(1) {right:-.62em}
+h1.lost {font-size:calc(6 * var(--unit))}
+#kills {left:calc(var(--pad) + 154px); color:#ffb6bd; background:#4e102ddb; border-color:#ff869d9c}
+#combo {
+  position:absolute; top:21%; left:50%; opacity:0; white-space:nowrap;
+  color:#ffe96a; font:clamp(26px,4.3vw,70px) "Lilita One",sans-serif;
+  -webkit-text-stroke:.1em #800721; paint-order:stroke fill;
+  text-shadow:0 .09em #e8133c,0 .16em .035em #2e0c27;
+  pointer-events:none;
+}
+@media (max-width:760px), (max-height:530px) {
+  #kills {left:calc(var(--pad) + 99px)}
+}
+@media (max-width:510px) {
+  #kills {left:var(--pad); top:calc(var(--pad) + 46px)}
+}

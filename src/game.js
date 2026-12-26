@@ -1,7 +1,7 @@
 // Run state, keyboard controls, collisions, enemy pursuit and the two endings.
 import * as T from 'three'
-import { RULES as R, TEXT, KEYS } from './config.js'
-import { playSound, unlock } from './sound.js'
+import { RULES as R, TEXT, KEYS, COMBAT as C, GORE, FACTIONS as F } from './config.js'
+import { playSound, unlock, squish } from './sound.js'
 
 const origin = {x:0,z:0,r:R.goalRadius}
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
@@ -21,9 +21,13 @@ function keepClear(position,radius,obstacles) {
   position.clampLength(0,R.radius-radius)
 }
 
-export function createGame({player,enemies,gifts,forest,particles},ui) {
-  const state = {phase:'start',remaining:gifts.length,collected:0,total:gifts.length,
-    time:R.seconds,lives:R.lives,safe:0,hint:'',hintTime:0,step:0,speed:0,shake:0}
+export function createGame({player,enemies,gifts,forest,particles,blood},ui) {
+  const initial = {
+    remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
+    safe:0, hint:'', hintTime:0, step:0, speed:0, shake:0, swing:0, slow:0,
+    kills:0, combo:0, comboTime:0,
+  }
+  const state = {...initial,phase:'start'}
   const keys=new Set(), position=player.position
   const obstacles=[origin,...forest.obstacles]
   const push=new T.Vector3()
@@ -36,16 +40,17 @@ export function createGame({player,enemies,gifts,forest,particles},ui) {
   function begin() {
     unlock()
     keys.clear()
-    Object.assign(state,{phase:'playing',time:R.seconds,lives:R.lives,remaining:gifts.length,
-      collected:0,safe:0,step:0,speed:0,shake:0})
+    Object.assign(state,initial,{phase:'playing'})
     knock=elapsed=0
     nearTree=false
     position.set(R.spawn[0],0,R.spawn[1])
     player.rotation.y=Math.PI
-    enemies.forEach((enemy,i)=>{
-      const [x,z]=R.enemies[i]
+    enemies.forEach(enemy=>{
+      const [x,z]=enemy.home
+      enemy.respawn=0
       enemy.position.set(x,0,z)
       enemy.chasing=false
+      enemy.visible=true
       enemy.rotation.y=0
     })
     gifts.forEach((gift,i)=>{
@@ -54,6 +59,7 @@ export function createGame({player,enemies,gifts,forest,particles},ui) {
       gift.visible=true
     })
     particles.clear()
+    blood.clear()
     hint(TEXT.intro,R.introSeconds)
     ui.screen(state)
     playSound('start')
@@ -65,6 +71,34 @@ export function createGame({player,enemies,gifts,forest,particles},ui) {
     playSound(phase)
   }
 
+  function kill(enemy,byPlayer=false) {
+    if(byPlayer) {
+      state.kills++
+      state.combo=state.comboTime>0?state.combo+1:1
+      state.comboTime=C.comboWindow
+      ui.combo(state.combo)
+    }
+    enemy.visible=false
+    enemy.respawn=F.respawn
+    blood.burst(enemy.position,enemy.role)
+    squish()
+    state.slow=GORE.slowTime
+    state.shake=GORE.shake
+  }
+  function attack() {
+    if(state.phase!=='playing' || state.swing>0) return false
+    state.swing=C.swingTime
+    const yaw=player.rotation.y
+    for(const enemy of enemies) {
+      if(!enemy.visible || distance(position,enemy.position)>C.reach) continue
+      const dx=enemy.position.x-position.x, dz=enemy.position.z-position.z
+      if(dx*Math.sin(yaw)+dz*Math.cos(yaw)>=0) kill(enemy,true)
+    }
+    return true
+  }
+  window.addEventListener('mousedown',event=>{
+    if(event.button===C.mouseButton && !event.target.closest?.('button')) attack()
+  })
   const down=action=>KEYS[action].some(key=>keys.has(key))
   window.addEventListener('keydown',event=>{
     if(!Object.values(KEYS).flat().includes(event.code)) return
@@ -72,6 +106,7 @@ export function createGame({player,enemies,gifts,forest,particles},ui) {
     event.preventDefault()
     if(event.repeat) return
     if(KEYS.restart.includes(event.code) || (state.phase!=='playing' && KEYS.start.includes(event.code))) begin()
+    else if(KEYS.attack.includes(event.code)) attack()
     else keys.add(event.code)
   })
   window.addEventListener('keyup',event=>keys.delete(event.code))
@@ -96,19 +131,46 @@ export function createGame({player,enemies,gifts,forest,particles},ui) {
     keepClear(position,R.playerRadius,obstacles)
   }
 
+  function respawn(enemy) {
+    const radius=R.radius-R.enemyRadius
+    for(let i=0;i<F.spawnAttempts;i++) {
+      const angle=Math.random()*Math.PI*2
+      enemy.position.set(Math.sin(angle)*radius,0,Math.cos(angle)*radius)
+      if(distance(enemy.position,position)>F.spawnBuffer &&
+         !obstacles.some(o=>distance(enemy.position,o)<o.r+R.enemyRadius)) break
+    }
+    enemy.visible=true
+    enemy.chasing=false
+    enemy.respawn=0
+  }
+
   function chase(enemy,i,dt) {
     const pos=enemy.position
     const d=distance(pos,position)
     enemy.chasing=d<(enemy.chasing?R.giveUpRadius:R.chaseRadius)
-    const [x,z]=R.enemies[i]
+    let opponent, nearest=Math.min(d,F.duelRange)
+    for(const other of enemies) {
+      if(!other.visible || enemy.role===other.role) continue
+      const gap=distance(pos,other.position)
+      if(gap<=nearest) {
+        nearest=gap
+        opponent=other
+      }
+    }
+    const [x,z]=enemy.home
     const a=elapsed*R.patrolSpeed/R.patrolDistance+i*2.45
-    const target=enemy.chasing?position:{x:x+Math.cos(a)*R.patrolDistance,z:z+Math.sin(a)*R.patrolDistance}
+    const target=opponent?opponent.position:enemy.chasing?position:{x:x+Math.cos(a)*R.patrolDistance,z:z+Math.sin(a)*R.patrolDistance}
     const dx=target.x-pos.x,dz=target.z-pos.z
-    const step=Math.min(1,dt*(enemy.chasing?R.enemySpeed:R.patrolSpeed)/(Math.hypot(dx,dz)||1))
+    const speed=opponent?F.charge:enemy.chasing?R.enemySpeed:R.patrolSpeed
+    const step=Math.min(1,dt*speed/(Math.hypot(dx,dz)||1))
     pos.x+=dx*step
     pos.z+=dz*step
     face(enemy,dx,dz,dt)
     keepClear(pos,R.enemyRadius,obstacles)
+    if(opponent && distance(pos,opponent.position)<F.clash) {
+      kill(Math.random()<F.winChance?opponent:enemy)
+      if(!enemy.visible) return
+    }
     if(!state.safe && distance(pos,position)<R.hitRadius) {
       state.lives--
       state.safe=R.safeTime
@@ -118,7 +180,8 @@ export function createGame({player,enemies,gifts,forest,particles},ui) {
       if(!push.lengthSq()) push.z=1
       push.setLength(R.push)
       playSound('hit')
-      particles.burst(position,true)
+      blood.burst(position,'player')
+      squish()
       hint(TEXT.hurt)
       if(!state.lives) end('lost',TEXT.caught)
     }
@@ -126,20 +189,31 @@ export function createGame({player,enemies,gifts,forest,particles},ui) {
 
   function update(dt) {
     if(state.phase!=='playing') return
+    const slow=Math.min(dt,state.slow)
+    state.slow-=slow
+    const realTime=dt
+    dt-=slow*(1-GORE.timeScale)
+    blood.update(dt)
+    state.comboTime=Math.max(0,state.comboTime-realTime)
+    state.swing=Math.max(0,state.swing-dt)
     elapsed+=dt
     const prev=Math.ceil(state.time)
-    state.time=Math.max(0,state.time-dt)
+    state.time=Math.max(0,state.time-realTime)
     if(!state.time) return end('lost',TEXT.timeout)
     if(Math.ceil(state.time)<prev && state.time<=R.urgent) {
       playSound('tick')
       if(prev===R.urgent+1 && state.remaining) hint(TEXT.hurry)
     }
     state.safe=Math.max(0,state.safe-dt)
-    state.shake=Math.max(0,state.shake-dt)
+    state.shake=Math.max(0,state.shake-realTime)
     state.hintTime=Math.max(0,state.hintTime-dt)
     move(dt)
     for(const [i,enemy] of enemies.entries()) {
-      chase(enemy,i,dt)
+      if(enemy.visible) chase(enemy,i,dt)
+      else {
+        enemy.respawn-=realTime
+        if(enemy.respawn<=0) respawn(enemy)
+      }
       if(state.phase!=='playing') return
     }
     for(const gift of gifts) {
@@ -157,5 +231,5 @@ export function createGame({player,enemies,gifts,forest,particles},ui) {
     nearTree=close
     if(!state.hintTime) state.hint=state.remaining?TEXT.guide:TEXT.home
   }
-  return {state,player,enemies,gifts,begin,update}
+  return {state,player,enemies,gifts,begin,attack,update}
 }

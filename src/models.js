@@ -4,10 +4,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { MODELS } from './config.js'
 import { group } from './shapes.js'
+import { gingerbread } from './gingerbread.js'
 import { santa, snowman, present } from './characters.js'
 import { pine, christmasTree } from './trees.js'
 
-const builtins = { player:santa, gift:present, enemy:snowman, tree:pine, goal:christmasTree }
+const builtins = { player:santa, gift:present, enemy:snowman, rival:gingerbread, tree:pine, goal:christmasTree }
 const loader = new GLTFLoader()
 const files = document.querySelector('meta[name=models]').content.split(' ')
 

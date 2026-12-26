@@ -1,5 +1,5 @@
 // Title art, menus, sound control, in-game counters and the live compass map.
-import { TEXT, RULES } from './config.js'
+import { TEXT, RULES, FACTIONS, COMBAT } from './config.js'
 import { toggleSound } from './sound.js'
 
 const svg=(body,view='0 0 32 32')=>`<svg viewBox="${view}" aria-hidden="true">${body}</svg>`
@@ -17,6 +17,9 @@ const gift=svg(`<path d="M16 10C0 9 10 -5 16 10C22 -5 32 9 16 10" fill="none" st
   <rect x="2" y="9" width="28" height="7" rx="2" fill="#ff5361"/><path fill="#ffd04a" d="M13 9H19V30H13Z"/>`)
 const heart=svg(`<path fill="currentColor" d="M16 29C-9 12 7 -4 16 7C26 -4 41 12 16 29Z"/>
   <path d="M7 12Q7 9 10 9" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/>`)
+const skull=svg(`<path fill="#fff5e0" d="M3 14a13 12 0 1 1 26 0q0 7-6 9v5q0 2-2 2H11q-2 0-2-2v-5q-6-2-6-9"/>
+  <g fill="#321536"><circle cx="10.5" cy="14" r="4"/><circle cx="21.5" cy="14" r="4"/>
+  <path d="M16 18L19 23H13ZM13 26H15V30H13ZM17 26H19V30H17Z"/></g>`)
 const timer=svg(`<circle cx="16" cy="18" r="11" fill="none" stroke="currentColor" stroke-width="3"/>
   <path d="M13 2H19M16 3V6M25 9L27 7M16 12V18L20 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`)
 const speaker=svg(`<path d="M3 12H9L16 6V26L9 20H3Z" fill="white"/>
@@ -31,14 +34,19 @@ export function createUi() {
     <div id="shade"></div>
     <section id="menu">
       <h1>${hat}<span></span> <span></span><i>${spark}</i><i>${spark}</i><i>${spark}</i></h1>
+      <div id="warning">${TEXT.warning}</div>
       <p id="story"></p>
       <button id="play" disabled>${triangle}<span>${TEXT.loading}</span></button>
       <div id="keys"><div><kbd>WASD</kbd><small>${TEXT.or}</small><kbd>←↑↓→</kbd> ${TEXT.move}</div>
-        <div><kbd>${TEXT.shift}</kbd> ${TEXT.run}</div><div><kbd>R</kbd> ${TEXT.restart}</div>
+        <div><kbd>${TEXT.shift}</kbd> ${TEXT.run}</div>
+        <div class="attack"><kbd>${TEXT.space}</kbd><small>${TEXT.or}</small><kbd>${TEXT.mouse}</kbd> ${TEXT.attack}</div>
+        <div><kbd>R</kbd> ${TEXT.restart}</div>
       </div>
     </section>
     <section id="hud" hidden>
       <div class="pill" id="count" aria-label="${TEXT.gifts}">${gift}<span></span></div>
+      <div class="pill" id="kills" aria-label="${TEXT.kills}">${skull}<span></span></div>
+      <div id="combo" role="status"></div>
       <div class="pill" id="time" aria-label="${TEXT.seconds}">${timer}<span></span></div>
       <div class="pill" id="lives" aria-label="${TEXT.lives}">${heart.repeat(RULES.lives)}</div>
       <div id="hint" role="status"></div>
@@ -56,6 +64,9 @@ export function createUi() {
   function screen(state,reason=TEXT.story) {
     const {phase}=state
     const playing=phase==='playing'
+    get('warning').hidden=phase!=='start'
+    get('combo').getAnimations().forEach(anim=>anim.cancel())
+    get('combo').textContent=''
     menu.hidden=playing
     hud.hidden=!playing
     app.classList.toggle('playing',playing)
@@ -71,11 +82,19 @@ export function createUi() {
   }
   screen({phase:'start'})
   const count=get('count').lastElementChild, clock=get('time').lastElementChild, hint=get('hint')
+  const kills=get('kills').lastElementChild
+  const popup=get('combo')
+  function combo(count) {
+    popup.textContent=TEXT.combo(TEXT.combos[(count-1)%TEXT.combos.length],count)
+    popup.getAnimations().forEach(a=>a.cancel())
+    popup.animate(COMBAT.popupFrames,{duration:COMBAT.popupMs})
+  }
   const hearts=[...get('lives').children]
   const ctx=get('map').getContext('2d')
   function update({state,player,enemies,gifts}) {
     const seconds=Math.ceil(state.time)
     const score=state.collected+' / '+state.total
+    if(kills.textContent!==String(state.kills)) kills.textContent=state.kills
     if(count.textContent!==score) count.textContent=score
     if(clock.textContent!==String(seconds)) {
       clock.textContent=seconds
@@ -85,7 +104,7 @@ export function createUi() {
     hearts.forEach((h,i)=>h.classList.toggle('empty',i>=state.lives))
     drawMap(ctx,player,enemies,gifts,state.remaining)
   }
-  return {screen,update,onPlay(callback){
+  return {screen,update,combo,onPlay(callback){
     play.onclick=callback
     play.disabled=false
     screen({phase:'start'})
@@ -111,7 +130,7 @@ function drawMap(ctx,player,enemies,gifts,remaining) {
   ctx.fill()
   ctx.fillRect(-4,10,8,7)
   for (const gift of gifts) if(gift.visible) dot(gift.position,9,'#ffcf47')
-  for (const enemy of enemies) dot(enemy.position,enemy.chasing?9:7,'#ff4861')
+  for (const enemy of enemies) if(enemy.visible) dot(enemy.position,enemy.chasing?9:7,enemy.role==='rival'?FACTIONS.mapColor:'#ff4861')
   ctx.translate(player.position.x*scale,player.position.z*scale)
   ctx.rotate(-player.rotation.y)
   ctx.beginPath()

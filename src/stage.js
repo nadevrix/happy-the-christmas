@@ -1,12 +1,14 @@
 // Populate the clearing and animate the cast, props, tree lights and camera.
 import * as T from 'three'
-import { VIEW, RULES, MODELS } from './config.js'
+import { VIEW, RULES, MODELS, FACTIONS } from './config.js'
 import { group } from './shapes.js'
+import { candyCane } from './cane.js'
 import { present } from './characters.js'
 import { glow } from './trees.js'
 import { forest } from './forest.js'
 import { sky } from './sky.js'
 import { world, shadow } from './world.js'
+import { gore } from './gore.js'
 import { effects } from './particles.js'
 import { createCamera } from './camera.js'
 
@@ -23,6 +25,9 @@ function titleCast(scene,models) {
   const santa=prop(cast,models.create('player'),-2.07,4.96,0.42,1.49)
   shadow(santa,2.05,1.21)
   const arm=santa.getObjectByName('leftArm')
+  const pose=candyCane(santa,true)
+  const cookie=prop(cast,models.create('rival'),...FACTIONS.menuCookie)
+  shadow(cookie,...FACTIONS.menuShadow)
   const snowman=prop(cast,models.create('enemy'),2.98,3.08,-0.54,1.19)
   shadow(snowman,1.92,1.52)
   const colors=[0xf01f39,0x117ece,0xb23bd3,0x0eb999,0xf03a4c]
@@ -34,6 +39,7 @@ function titleCast(scene,models) {
     cast.visible=menu
     cast.rotation.y=angle
     if(arm) arm.rotation.z=-2.29+Math.sin(time*3.95)*0.26
+    pose(0)
     santa.rotation.z=Math.sin(time*2.1)*0.036
     snowman.rotation.z=Math.sin(time*2.1+1)*0.049
   }
@@ -64,14 +70,21 @@ export function stage(renderer,models) {
   const topper=goal.getObjectByName('topper'), lights=goal.getObjectByName('lights')
   shadow(scene,7.86,7.86)
   const playing=group(scene)
+  const blood=gore(playing)
   const player=prop(playing,models.create('player'),0,0)
   shadow(player,1.68,1.04)
   const santa=animateSanta(player)
-  const enemies=RULES.enemies.map(([x,z])=>{
-    const enemy=prop(playing,models.create('enemy'),x,z)
-    shadow(enemy,1.87,1.42)
-    return enemy
-  })
+  const swing=candyCane(player)
+  function faction(role,homes) {
+    return homes.map(([x,z])=>{
+      const toy=prop(playing,models.create(role),x,z)
+      shadow(toy,1.87,1.42)
+      toy.role=role
+      toy.home=[x,z]
+      return toy
+    })
+  }
+  const enemies=[...faction('enemy',RULES.enemies),...faction('rival',FACTIONS.rivals)]
   const gifts=RULES.gifts.map(([x,z])=>{
     const gift=prop(playing,models.create('gift'),x,z)
     shadow(gift,1.74)
@@ -89,6 +102,7 @@ export function stage(renderer,models) {
     cast(menu,time,angle)
     if(!menu) {
       santa(state,time)
+      swing(state.swing)
       gifts.forEach((gift,i)=>{
         gift.children[0].position.y=0.19+Math.sin(time*3+i)*0.097
         gift.rotation.y=time*1.53+i
@@ -122,5 +136,5 @@ export function stage(renderer,models) {
     models.update(dt)
     renderer.render(scene,camera)
   }
-  return {player,enemies,gifts,particles,forest:trees,update}
+  return {player,enemies,gifts,particles,blood,forest:trees,update}
 }

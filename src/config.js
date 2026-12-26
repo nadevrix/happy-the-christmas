@@ -3,34 +3,38 @@ export const MODELS = {
   player: { file: 'player.glb', height: 1.8, turn: 0 },
   gift:   { file: 'gift.glb', height: 0.9, turn: 0 },
   enemy:  { file: 'enemy.glb', height: 2, turn: 0 },
+  rival:  { file: 'rival.glb', height: 1.85, turn: 0 },
   tree:   { file: 'tree.glb', height: 4.5, turn: 0 },
   goal:   { file: 'goal.glb', height: 9, turn: 0 },
 }
 
 export const TEXT = {
-  title: ['Sleigh', 'Scramble'],
-  story: 'The gifts fell off the sleigh! Bring them back.',
+  title: ['Slay', 'Bells'],
+  story: 'The toys went feral this Christmas. Take the gifts back. Messily.',
+  warning: 'Cartoon gore', attack: 'Swing', space: 'Space', mouse: 'Left click',
+  kills: 'Kills', combos: ['SLEIGH-ER!', 'HO HO NO!', 'DECK THE HALLS!'],
+  combo: (word,count)=>count>1 ? `${word} ×${count}` : word,
   play: 'Play', replay: 'Play again', loading: 'Loading…',
   move: 'Move', run: 'Run', or: 'or', shift: 'Shift', restart: 'Restart',
   gifts: 'Gifts', lives: 'Lives', seconds: 'Seconds left', map: 'Forest map',
   soundOn: 'Turn sound on', soundOff: 'Mute sound',
-  intro: 'Collect the gifts and dodge the snowmen!',
+  intro: 'Grab the gifts! Space or left click to swing',
   guide: 'Find the gold dots on your map',
   picked: n => n === 1 ? 'Only one gift left!' : `Gift rescued! ${n} to go`,
-  hurt: 'Ouch! Run from the snowmen!',
+  hurt: 'Ouch! Swing back with Space or left click!',
   home: 'All gifts found! Return to the glowing tree!',
   tree: 'Find all the gifts first!',
   hurry: 'Hurry! Time is running out!',
-  won: ['Christmas', 'Saved!'], lost: ['Oh', 'Snow!'],
+  won: ['Silent night.', 'Finally.'], lost: ['You got', 'unwrapped.'],
   victory: t => `All gifts delivered with ${t} seconds to spare!`,
   timeout: 'Time ran out! The sleigh took off.',
-  caught: 'The snowmen caught you!',
+  caught: 'The toys took your last heart!',
 }
 
 export const KEYS = {
   left: ['KeyA','ArrowLeft'], right: ['KeyD','ArrowRight'],
   up: ['KeyW','ArrowUp'], down: ['KeyS','ArrowDown'],
-  run: ['ShiftLeft','ShiftRight'], start: ['Enter','Space'], restart: ['KeyR'],
+  run: ['ShiftLeft','ShiftRight'], attack: ['Space'], start: ['Enter','Space'], restart: ['KeyR'],
 }
 export const RULES = {
   seconds: 90, lives: 3, urgent: 10, hintSeconds: 2.6, introSeconds: 5,
@@ -54,11 +58,66 @@ export const VIEW = {
   forestRings: [[25,38],[32,46],[41,57]], peaks: 33, huts: 7, hutRadius: 26.5, poles: 54,
   snow: 2650, snowSpeed: 1.08, stars: 1350, flakesArea: 54, flakesHeight: 20,
   lights: 142, baubles: 56, garlandTurns: 5, twinkle: 3,
-  pickupParticles: 34, hitParticles: 24, particleLife: 0.82, trailInterval: 0.07,
+  pickupParticles: 34, particleLife: 0.82, trailInterval: 0.07,
   maxPixelRatio: 1.65, shadowSize: 2048, seed: 1225,
 }
 export const NOTES = {
   start: [523,659,784], gift: [988,1319,1568], hit: [196,147,98],
   won: [523,659,784,1047,784,1047,1319], lost: [392,330,294,196], tick: [880],
   volume: 0.09, step: 0.105, decay: 0.52,
+}
+
+export const COMBAT = {
+  comboWindow: 2.6, popupMs: 1150,
+  popupFrames: [
+      {opacity:0,transform:'translate(-50%,40%) rotate(-6deg) scale(.55)'},
+      {opacity:1,transform:'translate(-50%,0) rotate(-6deg) scale(1.14)',offset:0.15},
+      {opacity:1,transform:'translate(-50%,0) rotate(-6deg)',offset:0.72},
+      {opacity:0,transform:'translate(-50%,-60%) rotate(-6deg)'}
+    ],
+  reach: 2.4, swingTime: 0.32, mouseButton: 0,
+  grip: [-0.49,0.5,0.08], mitten: [0,-0.41,0], bottom: -0.24,
+  shaft: 1.39, hook: 0.277, thickness: 0.094, stripes: 18, sides: 12,
+  idleTilt: 0.34, sweep: 1.34, swingLift: 1.44, raisedArm: -1.19,
+  windup: 0.19, recovery: 0.78, menuTilt: -0.03, slashLength: 1.14, trailAngle: 1.12,
+  trailWidth: 0.19, trailHeight: 0.95, trailAlpha: 0.64,
+  red: 0xff0c35, white: 0xfff9df, trailColor: 0xffedac,
+}
+
+export const GORE = {
+  slowTime: 0.12, timeScale: 0.22, shake: 0.15, drops: 88, hitDrops: 31,
+  dropSegments: 7, capacity: 600, gravity: 17, originHeight: 0.95, spread: [0.6,5], lift: [3,10.7],
+  radius: [0.043,0.125], stretch: 1.7, blood: [0xff0033,0xda001a,0xff1a2e],
+  maxSplats: 80, splatSize: [3.1,5.2], hitScale: 0.48, splatY: 0.026,
+  stain: 0xce0024, textureSize: 256, poolRadius: 0.21, streaks: 21, satellites: 32,
+  streakLength: [0.2,0.41], streakWidth: [0.009,0.059], fleck: [0.007,0.027],
+  chunkCap: 36, chunkLife: 2.7, fade: 0.46, bounce: 0.48, drag: 0.7,
+  spin: 9, floor: 0.16, chunkSpeed: 0.72, snow: 0xf6fcff, carrot: 0xff6100,
+  hat: 0x1f1838, band: 0xe00829, head: 0.38, body: 0.48,
+  brim: [0,0,0,0.42,0.42,0.07], crown: [0,0.15,0,0.27,0.24,0.32],
+  ribbon: [0,0.083,0,0.255,0.25,0.084], nose: [0,0,0,0.01,0.095,0.48],
+  squish: {duration:0.28, cutoff:1900, finish:88, resonance:5, volume:0.42, endGain:0.001, bubbles:7},
+}
+
+export const FACTIONS = {
+  rivals: [[0.9,9.2],[-3.15,9.24],[11,-1],[-3,-13],[-16,7]],
+  menuCookie: [1.98,5.3,-0.31,0.81], menuShadow: [1.52,0.85],
+  duelRange: 6, clash: 1.14, charge: 4.35, respawn: 4, spawnBuffer: 5,
+  spawnAttempts: 16, winChance: 0.5, mapColor:'#ff8c45',
+}
+
+export const COOKIE = {
+  dough: 0xd1752c, frosting: 0xfff5cc, chocolate: 0x311027, blush: 0xff464d,
+  gumdrops: [0x09d9ca,0xff1e53,0xffdc18], bow: 0x079b72,
+  head: [0,1.47,0,0.49,0.464,0.235], body: [0,0.802,0,0.362,0.45,0.218],
+  arm: [0.475,0.933,0,0.34,0.15,0.146], armAngle: 0.39,
+  leg: [0.227,0.339,0,0.163,0.371,0.168], legAngle: 0.355,
+  eye: [0.176,1.51,0.22,0.054,0.074,0.034], sparkle: [0.161,1.541,0.249,0.017],
+  cheek: [0.294,1.411,0.187,0.066,0.042,0.034],
+  bowLoop: [0.119,1.088,0.186,0.141,0.103,0.066],
+  band: [0.61,0.998,0,0.042,0.154,0.145], sock: [0.275,0.213,0,0.168,0.042,0.173],
+  buttonY: 0.589, spacing: 0.154, buttonZ: 0.215, buttonSize: 0.064,
+  smile: [[-0.151,1.371,0.221],[0,1.296,0.23],[0.151,1.371,0.221]],
+  trim: [[-0.35,1.694,0.121],[-0.163,1.719,0.191],[0,1.662,0.22],[0.19,1.735,0.18],[0.35,1.69,0.121]],
+  piping: 0.024, segments: 20, sides: 7,
 }
