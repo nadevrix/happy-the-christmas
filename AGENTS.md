@@ -18,6 +18,7 @@ Vite y Three.js con módulos JavaScript en una página estática, sin frameworks
 - `wrangler.jsonc` define los archivos estáticos, el enlace de Arena con SQLite y los tiempos.
 - `server/worker.js` gestiona /room, plazos, anfitrión y difusión WebSocket. `server/round.js` controla participantes, círculo, corazones, muertes y clasificación.
 - `src/net.js` es el cliente WebSocket con sincronización del reloj e interpolación de poses. Ver Online en README.
+- `src/lobby.js` gestiona el nombre, la conexión, la cuenta atrás y la clasificación.
 - `server/test-room.mjs` prueba tres clientes durante dos rondas con WebSocket de Node.
 - `src/main.js` inicia el juego y avanza la simulación.
 - `src/game.js` gestiona modos, controles, movimiento, saltos, pisotones, duelos, reapariciones, victoria y derrota.

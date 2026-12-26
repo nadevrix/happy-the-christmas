@@ -204,7 +204,7 @@ h1.lost {font-size:calc(6 * var(--unit))}
 #modes button {min-width:8.2em; border-radius:2em; padding:.36em 1em; color:#d6e8ff; background:transparent}
 #modes button:hover {background:#425785}
 #modes button[aria-pressed=true] {background:#6affd8; color:#132749; box-shadow:inset 0 .1em #ffffff70}
-#modes button:last-child[aria-pressed=true] {background:#e72646; color:white}
+#modes button:nth-child(2)[aria-pressed=true] {background:#e72646; color:white}
 #practice {
   position:absolute; left:50%; top:var(--pad); transform:translateX(-50%); white-space:pre;
   text-align:center; padding:.65em 1.25em; font-size:clamp(12px,1.1vw,17px); line-height:1.55;
@@ -217,3 +217,25 @@ h1.lost {font-size:calc(6 * var(--unit))}
 @media(max-width:510px) {
   #practice {top:calc(var(--pad) + 94px)}
 }
+
+/* Keep the toy cast visible behind the room and its roster. */
+#modes button:last-child[aria-pressed=true] {background:#ffdc64; color:#301e42}
+body:has(#lobby[open]) #menu {visibility:hidden}
+#lobby {
+  color:white; background:linear-gradient(155deg,#273d80f7,#111439fa);
+  width:min(90vw,430px); max-height:88vh; border:2px solid #b7d4ff99; border-radius:26px;
+  text-align:center; padding:clamp(18px,4vw,34px); box-shadow:0 24px 90px #050a2dcc;
+}
+#lobby::backdrop {background:#08143f57}
+#lobby h2 {font:36px/1 "Lilita One",sans-serif; color:#ffe479; margin:0 0 18px}
+#lobby input,#lobby button {
+  font:22px "Lilita One",sans-serif; border:0; border-radius:2em; padding:10px 22px;
+  margin:12px auto; color:var(--navy); text-align:center; max-width:100%;
+}
+#lobby input {display:block; width:100%; background:#effaff}
+#lobby button {background:#ffcf42; box-shadow:0 4px #cb631b}
+#lobby #leave {background:none; color:#d5eaff; font:inherit; box-shadow:none; margin:10px auto 0}
+#lobby [role=status] {color:#85ffe3; font-size:20px; overflow-wrap:anywhere}
+#lobby ul {padding:0; margin:0; max-height:36vh; overflow:auto; list-style:none}
+#lobby li {padding:7px; border-top:1px solid #a6c8ff40; overflow-wrap:anywhere}
+@media(min-aspect-ratio:11/10) {#lobby {margin-left:max(3vw,25vw - 215px); max-width:45vw}}

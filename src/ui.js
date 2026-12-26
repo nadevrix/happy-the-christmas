@@ -1,5 +1,5 @@
 // Title art, menus, sound control, in-game counters and the live compass map.
-import { TEXT, MODES, DROPS as D, RULES, MAPS, ARMS, FACTIONS, COMBAT } from './config.js'
+import { TEXT, ONLINE, MODES, DROPS as D, RULES, MAPS, ARMS, FACTIONS, COMBAT } from './config.js'
 import { toggleSound } from './sound.js'
 
 const svg=(body,view='0 0 32 32')=>`<svg viewBox="${view}" aria-hidden="true">${body}</svg>`
@@ -43,7 +43,7 @@ export function createUi() {
         <div><kbd>${TEXT.shift}</kbd> ${TEXT.run}</div>
         <div class="attack"><kbd>${TEXT.space}</kbd> ${TEXT.jump}</div>
         <div><kbd>${TEXT.strike}</kbd><small>${TEXT.or}</small><kbd>${TEXT.mouse}</kbd> ${TEXT.attack}</div>
-        <div><kbd>${ARMS.hint}</kbd> · R ${TEXT.restart}</div>
+        <div><kbd>${ARMS.hint}</kbd><span> · R ${TEXT.restart}</span></div>
       </div>
     </section>
     <section id="hud" hidden>
@@ -66,7 +66,9 @@ export function createUi() {
     sound.setAttribute('aria-label',mute?TEXT.soundOn:TEXT.soundOff)
     sound.blur()
   }
+  let lastReason
   function screen(state,reason=TEXT.story) {
+    lastReason=reason
     const {phase}=state
     const playing=phase==='playing'
     get('warning').hidden=phase!=='start'
@@ -130,8 +132,17 @@ export function createUi() {
   return {screen,update,combo,onMap:choose=>selector('maps',choose),onMode:choose=>{
     selector('modes',index=>{
       choose(index)
-      if(menu.querySelector('h1').classList.contains('start'))
-        get('story').textContent=index===MODES.training?MODES.practice:TEXT.story
+      const online=index===MODES.online
+      get('maps').hidden=online
+      get('keys').querySelector('span').hidden=online
+      if(online) {
+        get('story').textContent=ONLINE.story
+        play.querySelector('span').textContent=TEXT.play
+        return
+      }
+      play.querySelector('span').textContent=menu.querySelector('h1').classList.contains('start')?TEXT.play:TEXT.replay
+      get('story').textContent=menu.querySelector('h1').classList.contains('start')?
+        (index===MODES.training?MODES.practice:TEXT.story):lastReason
     })
   },onPlay(callback){
     play.onclick=callback

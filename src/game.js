@@ -1,4 +1,5 @@
 // Run state, keyboard controls, collisions, enemy pursuit and the two endings.
+import { createLobby } from './lobby.js'
 import { eat } from './loot.js'
 import { disarm } from './drops.js'
 import { strike } from './attacks.js'
@@ -34,6 +35,7 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
   const keys=new Set(), position=player.position
   let obstacles=[]
   const velocity=new T.Vector3()
+  const online=createLobby()
   const training=()=>state.mode===MODES.training
   ui.onMode(index=>{
     if(state.phase!=='playing') state.mode=index
@@ -49,6 +51,7 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
   }
 
   function begin() {
+    if(state.mode===MODES.online) return online.open()
     unlock()
     keys.clear()
     Object.assign(state,initial,{phase:'playing'})
@@ -153,6 +156,7 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
   })
   const down=action=>KEYS[action].some(key=>keys.has(key))
   window.addEventListener('keydown',event=>{
+    if(online.active) return
     if(event.code!==D.key && !Object.values(KEYS).flat().includes(event.code)) return
     if(event.target.id==='sound' && KEYS.start.includes(event.code)) return
     event.preventDefault()
@@ -346,5 +350,5 @@ export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,ge
     nearTree=close
     if(!state.hintTime) state.hint=state.remaining?TEXT.guide:TEXT.home
   }
-  return {state,player,enemies,food,gifts,drops:delivery.drops,begin,attack,jump,update}
+  return {online,state,player,enemies,food,gifts,drops:delivery.drops,begin,attack,jump,update}
 }

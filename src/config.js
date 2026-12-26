@@ -231,10 +231,22 @@ for(const gun of DROPS.guns) {
 }
 
 export const MODES={
-  choices:['Entrenamiento','Masacre'], default:1, training:0, label:'Modo de juego',
+  choices:['Entrenamiento','Masacre','En línea'], online:2, default:1, training:0, label:'Modo de juego',
   spacing:1.95, approach:2.2, formation:2.18, row:2.55, lanes:[0,-1,1,-2,2], practice:'Practica con galletas inofensivas y sin límite de tiempo. ¡Prueba las armas de los paquetes turquesa!',
   controls:['WASD / Flechas · Moverse     Shift · Correr     Espacio · Saltar',
     'Clic / J / F · Atacar     1–4 · Armas     5 · A distancia     R · Reiniciar'],
   intro:'¡Sin prisa! Prueba aplastar una galleta de un salto',
   victory:'¡Entregaste todos los regalos! ¿Todo listo para la Masacre?',
+}
+
+export const ONLINE={
+  story:'Noche de paz · Sobrevive a los demás jugadores y sé el último en pie.',
+  title:'En línea', name:'Tu nombre de juguete', join:'Entrar a la sala', leave:'Salir',
+  names:['Reno Chueco','Oso con Hipo','Pato de Lana','Duende Turbo','Bubu de Nieve','Galletón'],
+  connecting:'Conectando…', waiting:'Esperando a otro jugador…', retry:'Reintentar',
+  closed:'Se perdió la conexión con la sala.', countdown:s=>`La ronda empieza en ${s}…`,
+  connected:'En la sala', me:' (tú)', late:'Ronda en curso: entras en la siguiente',
+  playing:'Ronda en curso', left:(s,n)=>`Quedan ${s} s · En pie: ${n}`,
+  ended:'Clasificación', next:s=>`Volvemos a la sala en ${s}…`,
+  result:f=>`${f.place}. ${f.name} · Bajas: ${f.kills}`,
 }
