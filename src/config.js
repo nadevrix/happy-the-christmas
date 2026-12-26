@@ -80,7 +80,7 @@ export const COMBAT = {
       {opacity:0,transform:'translate(-50%,-60%) rotate(-6deg)'}
     ],
   reach: 2.4, swingTime: 0.32, mouseButton: 0,
-  grip: [-0.815,1.11,-0.015], mitten: [0,-0.41,0], bottom: -0.24,
+  grip: [-0.81,1.11,-0.03], maxWeaponHeight:1.28, bladeSize:0.86, fishSize:0.83, starGrip:0.12, parcelGrip:-0.055, mitten: [0,-0.41,0], bottom: -0.24,
   shaft: 1.39, hook: 0.277, thickness: 0.094, stripes: 18, sides: 12,
   idleTilt: 0.34, sweep: 1.34, swingLift: 1.44, raisedArm: -1.19,
   windup: 0.19, recovery: 0.78, menuTilt: -0.11, slashLength: 1.14, trailAngle: 1.12,
@@ -157,7 +157,7 @@ export const ACTING={
   icicle:[0,0.44,0,0,0.138,0.89,6], haft:[0,0,0,0.055,0.055,0.51],
   pommel:[0,0.087,0,0.174,0.174,0.07], chainStart:[0,0.24,0], chainEnd:[-0.324,0.566,0],
   chainRadius:0.024, ornament:0.222, stripe:0.065, brandish:0.53, weaponAngle:0.46,
-  throwYaw:1.73, lobPitch:1.23, follow:-0.46, reachBack:0.36,
+  throwYaw:1.73, lobPitch:1.23, follow:-0.46,
 }
 
 export const MAPS=[

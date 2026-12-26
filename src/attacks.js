@@ -13,7 +13,6 @@ export function strike({player,enemies,state,kill,stunts,blood,pushBlast,gear}) 
   const at=range=>origin.clone().addScaledVector(forward,range).clampLength(0,RULES.radius)
   const from=gear[state.weapon].getWorldPosition(new T.Vector3())
   if(from.distanceTo(origin)>A.bombReach) from.copy(origin)
-  from.y=state.height+A.throwHeight
   switch(state.weapon) {
     case 0:
       for(const toy of enemies) if(inFront(toy,C.reach)) {

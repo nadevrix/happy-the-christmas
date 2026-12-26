@@ -1,7 +1,7 @@
-// A striped hook anchored to the mitten, with a brief crescent swing trail.
+// Lock each weapon pivot to the animated mitten and sweep a trail on slashes.
 import * as T from 'three'
 import { arsenal } from './weapons.js'
-import { DROPS as D, ACTING as P, ARMS as A, COMBAT as C } from './config.js'
+import { MODELS, DROPS as D, ACTING as P, ARMS as A, COMBAT as C } from './config.js'
 import { group, part, batch, ball } from './shapes.js'
 
 export function candyCane(player,menu=false) {
@@ -26,7 +26,14 @@ export function candyCane(player,menu=false) {
   trail.position.y=C.trailHeight
   player.add(trail)
   const gear=menu?[]:arsenal()
-  for(const item of gear) grip.add(item)
+  // Cap the diagonal before parenting so even a rotated weapon fits the plush.
+  for(const [i,item] of gear.entries()) {
+    if(i===0) item.scale.multiplyScalar(C.bladeSize)
+    if(i===1) item.scale.multiplyScalar(C.fishSize)
+    const span=new T.Box3().setFromObject(item,true).getSize(new T.Vector3()).length()
+    item.scale.multiplyScalar(Math.min(1,MODELS.player.height*C.maxWeaponHeight/span))
+    grip.add(item)
+  }
   cane.visible=menu
   const hand=new T.Vector3()
   function pose(remaining,weapon=0){
@@ -49,7 +56,7 @@ export function candyCane(player,menu=false) {
     gear.forEach((item,i)=>{
       item.visible=i===weapon && (i>=D.start || i<2 || !remaining || progress<A.minThrow)
       if(!item.visible) return
-      item.position.y=i===2?A.heldHeight:0
+      item.position.y=i===2?C.starGrip:i===3?C.parcelGrip:0
       item.rotation.z=C.idleTilt*(1-intensity)
       item.rotation.x=0
       grip.rotation.y=0
@@ -58,11 +65,9 @@ export function candyCane(player,menu=false) {
         item.rotation.x=-D.kick*intensity
       } else if(i===0) {
         grip.rotation.y=yaw
-        grip.position.x+=intensity*swing
         item.rotation.x=C.swingLift*intensity
       } else if(i===1) {
         item.rotation.x=Math.PI/2*intensity
-        grip.position.z+=P.reachBack*intensity
       }
     })
     if(!menu && weapon===2) grip.rotation.y=P.throwYaw*intensity
