@@ -121,7 +121,7 @@ export function stage(renderer,models) {
     cast(menu,time,angle)
     if(!menu) {
       santa(state,time)
-      swing(state.swing)
+      swing(state.swing,state.weapon)
       gifts.forEach((gift,i)=>{
         gift.children[0].position.y=0.19+Math.sin(time*3+i)*0.097
         gift.rotation.y=time*1.53+i
@@ -156,5 +156,5 @@ export function stage(renderer,models) {
     models.update(dt)
     renderer.render(scene,camera)
   }
-  return {player,enemies,gifts,particles,blood,stunts,forest:trees,update}
+  return {player,enemies,gifts,gear:swing.gear,particles,blood,stunts,forest:trees,update}
 }

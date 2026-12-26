@@ -10,6 +10,7 @@ const ui=createUi()
 const renderer=new T.WebGLRenderer({antialias:true, powerPreference:'high-performance'})
 renderer.domElement.id='world'
 document.body.prepend(renderer.domElement)
+renderer.localClippingEnabled=true
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFShadowMap
 

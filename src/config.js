@@ -35,7 +35,7 @@ export const TEXT = {
 export const KEYS = {
   left: ['KeyA','ArrowLeft'], right: ['KeyD','ArrowRight'],
   up: ['KeyW','ArrowUp'], down: ['KeyS','ArrowDown'],
-  run: ['ShiftLeft','ShiftRight'], attack: ['KeyJ','KeyF'], jump:['Space'], start: ['Enter'], restart: ['KeyR'],
+  run: ['ShiftLeft','ShiftRight'], weapons:['Digit1','Digit2','Digit3','Digit4'], attack: ['KeyJ','KeyF'], jump:['Space'], start: ['Enter'], restart: ['KeyR'],
 }
 export const RULES = {
   seconds: 90, lives: 3, urgent: 10, hintSeconds: 2.6, introSeconds: 5,
@@ -66,7 +66,7 @@ export const VIEW = {
   maxPixelRatio: 1.65, shadowSize: 2048, seed: 1225,
 }
 export const NOTES = {
-  jump: [392,784], start: [523,659,784], gift: [988,1319,1568], hit: [196,147,98],
+  boom:[117,68,42], jump: [392,784], start: [523,659,784], gift: [988,1319,1568], hit: [196,147,98],
   won: [523,659,784,1047,784,1047,1319], lost: [392,330,294,196], tick: [880],
   volume: 0.09, step: 0.105, decay: 0.52,
 }
@@ -129,3 +129,22 @@ export const COOKIE = {
 
 export const JUMP={duration:0.79,height:2.48,radius:1.66,stretch:0.2,squash:0.38,recover:0.23,
   flat:0.065,width:1.6,ring:[0.87,1,48],ringY:0.045,ringSize:2.8,ringLife:0.46,corpseLife:1.6}
+
+export const ARMS={
+  names:['Candy Katana','Frozen Swordfish','Tree-Star Shuriken','Gift Bomb'],
+  hint:'1–4 Weapons', cooldown:[0.27,0.62,0.78,1.05],
+  gold:0xffcd2b, ice:0x62dcff, fin:0x2852bd, dark:0x231636, spark:0xff793e,
+  guard:[0,0.2,0,0.24,0.24,0.085], hilt:[0,0,0,0.079,0.079,0.53],
+  bladeBands:12, bladeStep:0.124, bladeWidth:0.17, bladeDepth:0.079, point:[0,1.84,0,0,0.116,0.28,4],
+  fishBody:[0,0.67,0,0.222,0.61,0.165], fishBill:[0,1.63,0,0,0.075,0.99],
+  fishEye:[0,1.04,0.138,0.059], fishTail:[0.134,0.104,0,0.124,0.245,0.082],
+  fishTilt:0.7, fishReach:3.9, fishCone:0.54, thrust:1.22, thrustTime:0.17,
+  pinTime:0.17, flight:0.94, fling:11, altitude:4.2, flips:14, skewerHeight:0.67,
+  starRadius:0.54, starInset:0.23, points:5, depth:0.088, spin:29, starRange:12,
+  hits:3, hop:0.27, trail:0.16, trailSize:0.085, whirl:0.59, starDeath:0.45,
+  throwHeight:1.12, fuse:0.94, lobFraction:0.64, bombReach:4.7, lobHeight:2.1,
+  ticks:5, bombScale:0.76, blast:4.5, shake:0.47, burn:0x421c31, scorchLife:90, mark:0.032,
+  blastLife:0.38, blastFling:5.1, blastHeight:5, blastTime:0.7, blastPush:4.8,
+  sliceTime:1.05, spread:1.55, fall:0.9, seam:0.355, bloodWidth:2.5, sheetHeight:0.95,
+  trailSegments:24, heldHeight:0.29, katanaTip:0.25,
+}

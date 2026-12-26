@@ -171,3 +171,6 @@ h1.lost {font-size:calc(6 * var(--unit))}
 @media (max-width:510px) {
   #kills {left:var(--pad); top:calc(var(--pad) + 46px)}
 }
+#weapon {top:auto; bottom:var(--pad); left:var(--pad); height:auto; padding:10px 19px; border-radius:16px; font-size:clamp(15px,1.75vw,26px); flex-direction:column; align-items:flex-start;gap:2px}
+#weapon small {font:800 12px Nunito; color:#ffdc73; text-transform:uppercase; letter-spacing:.09em}
+@media(max-width:960px){#hint{bottom:calc(var(--pad) + 120px)}}

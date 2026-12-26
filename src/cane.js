@@ -1,6 +1,7 @@
 // A striped hook anchored to the mitten, with a brief crescent swing trail.
 import * as T from 'three'
-import { COMBAT as C } from './config.js'
+import { arsenal } from './weapons.js'
+import { ARMS as A, COMBAT as C } from './config.js'
 import { group, part, batch, ball } from './shapes.js'
 
 export function candyCane(player,menu=false) {
@@ -24,9 +25,12 @@ export function candyCane(player,menu=false) {
   trail.rotation.x=Math.PI/2
   trail.position.y=C.trailHeight
   player.add(trail)
+  const gear=menu?[]:arsenal()
+  for(const item of gear) grip.add(item)
+  cane.visible=menu
   const hand=new T.Vector3()
-  return remaining=>{
-    const progress=1-remaining/C.swingTime
+  function pose(remaining,weapon=0){
+    const progress=1-remaining/A.cooldown[weapon]
     const swing=T.MathUtils.smoothstep(progress,C.windup,C.recovery)
     const intensity=Math.min(progress/C.windup,(1-progress)/(1-C.recovery),1)
     const yaw=C.sweep*(swing*2-1)*intensity
@@ -42,7 +46,24 @@ export function candyCane(player,menu=false) {
     cane.rotation.x=C.swingLift*intensity
     cane.scale.y=1+intensity*(C.slashLength-1)
     trail.rotation.z=-yaw
-    trail.visible=swing>0 && remaining>0
+    gear.forEach((item,i)=>{
+      item.visible=i===weapon && (i<2 || !remaining)
+      if(!item.visible) return
+      item.position.y=i===2?A.heldHeight:0
+      item.rotation.z=C.idleTilt*(1-intensity)
+      item.rotation.x=0
+      grip.rotation.y=0
+      if(i===0) {
+        grip.rotation.y=yaw
+        item.rotation.x=C.swingLift*intensity
+      } else if(i===1) {
+        item.rotation.x=Math.PI/2*intensity
+        item.position.z=A.thrust*intensity
+      }
+    })
+    trail.visible=!menu && weapon===0 && swing>0 && remaining>0
     trail.material.opacity=C.trailAlpha*intensity
   }
+  pose.gear=gear
+  return pose
 }

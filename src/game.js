@@ -1,6 +1,7 @@
 // Run state, keyboard controls, collisions, enemy pursuit and the two endings.
+import { strike } from './attacks.js'
 import * as T from 'three'
-import { RULES as R, TEXT, KEYS, COMBAT as C, GORE, JUMP as J, FACTIONS as F } from './config.js'
+import { RULES as R, TEXT, KEYS, COMBAT as C, ARMS as A, GORE, JUMP as J, FACTIONS as F } from './config.js'
 import { playSound, unlock, squish } from './sound.js'
 
 const origin = {x:0,z:0,r:R.goalRadius}
@@ -21,11 +22,11 @@ function keepClear(position,radius,obstacles) {
   position.clampLength(0,R.radius-radius)
 }
 
-export function createGame({player,enemies,gifts,forest,particles,blood,stunts},ui) {
+export function createGame({player,enemies,gifts,gear,forest,particles,blood,stunts},ui) {
   const initial = {
     remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
     safe:0, hint:'', hintTime:0, step:0, speed:0, shake:0, swing:0, slow:0,
-    air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
+    weapon:0, lunge:0, heading:0, air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
   }
   const state = {...initial,phase:'start'}
   const keys=new Set(), position=player.position
@@ -72,7 +73,7 @@ export function createGame({player,enemies,gifts,forest,particles,blood,stunts},
     playSound(phase)
   }
 
-  function kill(enemy,byPlayer=false) {
+  function kill(enemy,byPlayer=false,burst=true) {
     if(byPlayer) {
       state.kills++
       state.combo=state.comboTime>0?state.combo+1:1
@@ -81,7 +82,7 @@ export function createGame({player,enemies,gifts,forest,particles,blood,stunts},
     }
     enemy.visible=false
     enemy.respawn=F.respawn
-    blood.burst(enemy.position,enemy.role)
+    if(burst) blood.burst(enemy.position,enemy.role)
     squish()
     state.slow=GORE.slowTime
     state.shake=GORE.shake
@@ -109,13 +110,11 @@ export function createGame({player,enemies,gifts,forest,particles,blood,stunts},
   }
   function attack() {
     if(state.phase!=='playing' || state.swing>0) return false
-    state.swing=C.swingTime
-    const yaw=player.rotation.y
-    for(const enemy of enemies) {
-      if(!enemy.visible || distance(position,enemy.position)>C.reach) continue
-      const dx=enemy.position.x-position.x, dz=enemy.position.z-position.z
-      if(dx*Math.sin(yaw)+dz*Math.cos(yaw)>=0) kill(enemy,true)
-    }
+    state.swing=A.cooldown[state.weapon]
+    strike({player,enemies,state,kill,stunts,blood,gear,pushBlast(center){
+      push.subVectors(position,center).setLength(A.blastPush)
+      knock=R.knockTime
+    }})
     return true
   }
   window.addEventListener('mousedown',event=>{
@@ -128,6 +127,10 @@ export function createGame({player,enemies,gifts,forest,particles,blood,stunts},
     event.preventDefault()
     if(event.repeat) return
     if(KEYS.restart.includes(event.code) || (state.phase!=='playing' && KEYS.start.includes(event.code))) begin()
+    else if(KEYS.weapons.includes(event.code)) {
+      state.weapon=KEYS.weapons.indexOf(event.code)
+      state.swing=0
+    }
     else if(KEYS.jump.includes(event.code)) jump()
     else if(KEYS.attack.includes(event.code)) attack()
     else keys.add(event.code)
@@ -150,6 +153,12 @@ export function createGame({player,enemies,gifts,forest,particles,blood,stunts},
       position.x+=dt*x*state.speed/length
       position.z+=dt*z*state.speed/length
       face(player,x,z,dt)
+    }
+    if(state.lunge>0) {
+      const step=A.thrust*Math.min(dt,state.lunge)/A.thrustTime
+      position.x+=Math.sin(state.heading)*step
+      position.z+=Math.cos(state.heading)*step
+      state.lunge=Math.max(0,state.lunge-dt)
     }
     keepClear(position,R.playerRadius,obstacles)
   }

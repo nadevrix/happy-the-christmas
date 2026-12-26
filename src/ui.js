@@ -1,5 +1,5 @@
 // Title art, menus, sound control, in-game counters and the live compass map.
-import { TEXT, RULES, FACTIONS, COMBAT } from './config.js'
+import { TEXT, RULES, ARMS, FACTIONS, COMBAT } from './config.js'
 import { toggleSound } from './sound.js'
 
 const svg=(body,view='0 0 32 32')=>`<svg viewBox="${view}" aria-hidden="true">${body}</svg>`
@@ -47,6 +47,7 @@ export function createUi() {
     <section id="hud" hidden>
       <div class="pill" id="count" aria-label="${TEXT.gifts}">${gift}<span></span></div>
       <div class="pill" id="kills" aria-label="${TEXT.kills}">${skull}<span></span></div>
+      <div id="weapon" class="pill"><small>${ARMS.hint}</small><span></span></div>
       <div id="combo" role="status"></div>
       <div class="pill" id="time" aria-label="${TEXT.seconds}">${timer}<span></span></div>
       <div class="pill" id="lives" aria-label="${TEXT.lives}">${heart.repeat(RULES.lives)}</div>
@@ -93,6 +94,8 @@ export function createUi() {
   const hearts=[...get('lives').children]
   const ctx=get('map').getContext('2d')
   function update({state,player,enemies,gifts}) {
+    const weapon=get('weapon').lastElementChild
+    if(weapon.textContent!==ARMS.names[state.weapon]) weapon.textContent=ARMS.names[state.weapon]
     const seconds=Math.ceil(state.time)
     const score=state.collected+' / '+state.total
     if(kills.textContent!==String(state.kills)) kills.textContent=state.kills
