@@ -1,5 +1,6 @@
 // Populate the clearing and animate the cast, props, tree lights and camera.
 import * as T from 'three'
+import { snacks } from './loot.js'
 import { supplies } from './drops.js'
 import { range } from './ranged.js'
 import { stunts as createStunts } from './stunts.js'
@@ -100,12 +101,14 @@ export function stage(renderer,models) {
   shadow(player,1.68,1.04)
   const santa=animateSanta(player)
   const swing=candyCane(player)
-  const delivery=supplies(playing,swing.gear)
+  const food=snacks(playing,models)
+  const delivery=supplies(playing,swing.gear,models)
   const guns=range(playing,player,stunts,blood)
   function faction(role,homes) {
-    return homes.map(([x,z])=>{
+    return homes.map(([x,z],i)=>{
       const toy=group(playing,x,0,z)
-      toy.add(models.create(role))
+      toy.skin=role==='enemy'?['enemy','plush3','llama'][i%3]:role
+      toy.add(models.create(toy.skin))
       shadow(toy,1.87,1.42)
       toy.role=role
       toy.home=[x,z]
@@ -177,5 +180,5 @@ export function stage(renderer,models) {
     models.update(dt)
     renderer.render(scene,camera)
   }
-  return {selectMap,delivery,guns,player,enemies,gifts,gear:swing.gear,particles,blood,stunts,forest:trees,update}
+  return {food,selectMap,delivery,guns,player,enemies,gifts,gear:swing.gear,particles,blood,stunts,forest:trees,update}
 }

@@ -3,6 +3,9 @@ export const MODELS = {
   player: { file: 'player.glb', height: 1.8, turn: 0 },
   gift:   { file: 'gift.glb', height: 0.9, turn: 0 },
   enemy:  { file: 'enemy.glb', height: 2, turn: 0 },
+  plush3: { file: 'plush3.glb', height: 1.9, turn: 0 },
+  llama:  { file: 'llama.glb', height: 2.1, turn: 0 },
+  saltena:{ file: 'saltena.glb', height: 0.7, turn: 0 },
   rival:  { file: 'rival.glb', height: 1.85, turn: 0 },
   tree:   { file: 'tree.glb', height: 4.5, turn: 0 },
   sleigh: { file: 'sleigh.glb', height: 3, turn: 0.67, passenger: true },
@@ -45,6 +48,7 @@ export const RULES = {
   pickupRadius: 1.3, chaseRadius: 8, giveUpRadius: 11, hitRadius: 1.19,
   enemySpeed: 3.25, patrolSpeed: 1.25, patrolDistance: 2.25, enemyRadius: 0.55,
   safeTime: 2, push: 3.1, knockTime: 0.32, shake: 0.17,
+  snacks: [[3,13],[-9,7],[11,-3],[-8,-12],[1,-6],[15,8]],
   gifts: [[-1.65,11],[8,15],[17,4],[10,-12],[-1,-17],[-14,-11],[-17,4],[-7,1]],
   enemies: [[4.75,7.7],[-10,10],[14,-5],[-6,-10],[-14,-2]],
   trees: [
@@ -193,6 +197,7 @@ export const MUSIC={
   glock:[[1,0.049,0.48],[2.01,0.014,0.21],[3.07,0.006,0.11]],
   bass:0.076, bassDecay:0.23, chord:0.023, chordDecay:0.14,
   bells:[3137,4171,5423,6091], bellVolume:0.006, bellDecay:0.087, accent:0.46,
+  munch:[430,66,0.19,0.24,'triangle'],
   shot:[510,95,0.096,0.15,'triangle'], squeak:[630,1460,0.105,0.068], pop:[820,89,0.13,0.16],
 }
 

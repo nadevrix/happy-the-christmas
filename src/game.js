@@ -1,4 +1,5 @@
 // Run state, keyboard controls, collisions, enemy pursuit and the two endings.
+import { eat } from './loot.js'
 import { disarm } from './drops.js'
 import { strike } from './attacks.js'
 import * as T from 'three'
@@ -23,7 +24,7 @@ function keepClear(position,radius,obstacles) {
   position.clampLength(0,R.radius-radius)
 }
 
-export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,forest,particles,blood,stunts},ui) {
+export function createGame({food,selectMap,delivery,guns,player,enemies,gifts,gear,forest,particles,blood,stunts},ui) {
   const initial = {
     remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
     safe:0, hint:'', hintTime:0, step:0, speed:0, shake:0, swing:0, slow:0,
@@ -54,6 +55,7 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     const map=MAPS[state.map]
     selectMap(training()?{...map,enemies:[]}:map)
     delivery.reset()
+    food.forEach(s=>s.visible=true)
     obstacles=[origin,R.sleigh,...forest.obstacles.filter((_,i)=>map.trees.includes(R.trees[i]))]
     velocity.set(0,0,0)
     knock=elapsed=0
@@ -312,6 +314,7 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     state.shake=Math.max(0,state.shake-realTime)
     state.hintTime=Math.max(0,state.hintTime-dt)
     move(dt)
+    eat(food,position,state,particles)
     delivery.update(dt,player,training()?[]:enemies,obstacles,state,hint)
     if(state.weapon>=D.start && (keys.has(D.trigger) || down('attack'))) attack()
     stunts.update(dt)
@@ -343,5 +346,5 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     nearTree=close
     if(!state.hintTime) state.hint=state.remaining?TEXT.guide:TEXT.home
   }
-  return {state,player,enemies,gifts,drops:delivery.drops,begin,attack,jump,update}
+  return {state,player,enemies,food,gifts,drops:delivery.drops,begin,attack,jump,update}
 }

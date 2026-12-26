@@ -2,13 +2,12 @@
 import * as T from 'three'
 import { DROPS as D, RULES as R, ARMS } from './config.js'
 import { group, part, paint, rod, batch } from './shapes.js'
-import { present } from './characters.js'
 import { glow } from './trees.js'
 import { playSound } from './sound.js'
 
-function packageModel(scene) {
+function packageModel(scene,models) {
   const root=group(scene), parcel=group(root), chute=group(parcel)
-  parcel.add(present(D.wrap,D.color))
+  parcel.add(models.create('gift'))
   glow(parcel,D.color,...D.glow)
   const dome=part(chute,new T.SphereGeometry(...D.canopy),paint(D.color,false),0,D.canopyY)
   dome.scale.y=D.stretch
@@ -29,8 +28,8 @@ export function disarm(toy) {
   toy.prop.visible=true
 }
 
-export function supplies(scene,gear) {
-  const drops=Array.from({length:D.count},()=>packageModel(scene))
+export function supplies(scene,gear,models) {
+  const drops=Array.from({length:D.count},()=>packageModel(scene,models))
   let timer, index
   function reset() {
     timer=D.first

@@ -24,6 +24,7 @@ Vite + three.js, plain JavaScript modules, one static page. No framework, no phy
 - `src/models.js` loads GLBs and selects fallbacks built with `src/shapes.js`, `src/characters.js`, `src/gingerbread.js` and `src/trees.js`.
 - `src/cane.js` anchors the equipped weapon to the animated hand, limits its size and poses the menu candy cane.
 - `src/weapons.js` builds all seven weapons. `src/attacks.js` handles melee targeting, ricochets and bombs.
+- `src/loot.js` places salteñas and restores hearts on pickup.
 - `src/drops.js` manages parachutes, pickup sites and enemy loadouts.
 - `src/ranged.js` handles aiming, gunfire, rockets, fireworks and enemy projectiles.
 - `src/stunts.js` animates clipped halves, flattened toys, launches, trails and explosions.
@@ -38,7 +39,7 @@ Keep this section true: when a file is added or changes its job, update the list
 
 ## Tripo models
 
-- Each role (`player`, `gift`, `enemy`, `rival`, `tree`, `goal`, `sleigh`, and any new one) looks for `public/models/<role>.glb`. If the file is missing the game uses a simple built-in shape for that role, so it always runs. Check that a file exists before loading it (the dev server answers a missing file with the HTML page).
+- Each role (`player`, `gift`, `enemy`, `plush3`, `llama`, `saltena`, `rival`, `tree`, `goal`, `sleigh`, and any new one) looks for `public/models/<role>.glb`. If the file is missing the game uses a simple built-in shape for that role, so it always runs. Check that a file exists before loading it (the dev server answers a missing file with the HTML page).
 - Every model is scaled to the height set in `config.js` and rested on the ground, whatever size it was exported at; a `turn` value rotates one that faces the wrong way. A rigged model plays its first animation.
 - Tripo models are heavy. A role drawn many times (trees) must stay cheap: few copies or `THREE.InstancedMesh`.
 
