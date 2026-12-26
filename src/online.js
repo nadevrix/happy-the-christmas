@@ -7,7 +7,7 @@ import { playSound, squish } from './sound.js'
 import { strike } from './attacks.js'
 import { RULES as R, ONLINE as O, DROPS as D, ARMS, ACTING, GORE } from './config.js'
 
-export function createOnline(scene,state,prepare,menu,hint,clear) {
+export function createOnline(scene,state,prepare,menu,hint,clear,feed) {
   const {player,enemies,remote,delivery,blood,stunts,guns}=scene
   const actors=new Map(), remotes=new Map(), bots=new Map()
   const targets=[], subscriptions=[]
@@ -102,8 +102,9 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
     }
   }
 
-  function death({id,left,weapon}) {
+  function death({id,left,weapon,by}) {
     const model=actors.get(id)
+    feed(actors.get(by)?.fighter.name,model.fighter.name,weapon)
     model.visible=false
     blood.burst(model.position,model.fighter.bot?model.role:'enemy')
     if(weapon==='stomp') stunts.stomp(model)
@@ -182,5 +183,6 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
     else for(const [id,toy] of bots) applyToyPose(toy,net.interpolate(id))
     for(const model of targets) if(model.visible) model.label.position(state.follow || player)
   }
-  return Object.assign(lobby,{remotes,bots,targets,frame,update,swing,report,switchView})
+  const roster=()=>[...actors.values()].map(model=>model.fighter)
+  return Object.assign(lobby,{roster,remotes,bots,targets,frame,update,swing,report,switchView})
 }

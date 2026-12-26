@@ -12,7 +12,7 @@ export function weaponName(key) {
   return Object.hasOwn(O.weapons,key)?O.weapons[key]:'—'
 }
 
-export function standings(rows,id) {
+export function standings(rows,id,live=false) {
   const table=node('table')
   const header=table.createTHead().insertRow()
   for(const title of O.columns) header.append(node('th',title))
@@ -22,7 +22,7 @@ export function standings(rows,id) {
     const tr=body.insertRow()
     const mine=id===f.id
     if(mine) tr.className='mine'
-    const cause=f.hp?O.standing:names.get(f.killedBy) || O.disconnected
+    const cause=f.hp?(live?'♥'.repeat(f.hp):O.standing):names.get(f.killedBy) || O.disconnected
     for(const value of [f.place,f.name+(mine?O.me:''),f.kills,cause,weaponName(f.weapon)]) {
       tr.insertCell().textContent=value
     }

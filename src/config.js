@@ -16,6 +16,7 @@ export const TEXT = {
   title: ['Happy the', 'Christmas'],
   wonRound:'¡Ganaste!', died:'¡Moriste!', expired:'¡Se acabó el tiempo!',
   delivered:'Regalos entregados', gathered:'Recogidos', best:'Mejor combo', elapsed:'Tiempo jugado',
+  you:'Tú', feedLimit:4, feedMs:5200, scoreboard:'Marcador',
   menu:'Menú', cleared:'¡Todos los regalos llegaron al trineo!',
   defeated:(name,weapon)=>`${name} te eliminó con ${weapon.toLowerCase()}.`,
   toyNames:{enemy:'Capibara',plush3:'Peluche',llama:'Llama',rival:'Galleta'},

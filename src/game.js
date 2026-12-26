@@ -38,7 +38,7 @@ export function createGame(scene,ui) {
   let obstacles=[]
   const velocity=new T.Vector3()
   const multiplayer=()=>state.mode===MODES.online
-  const online=createOnline(scene,state,prepare,menu,hint,(pos,radius)=>keepClear(pos,radius,obstacles))
+  const online=createOnline(scene,state,prepare,menu,hint,(pos,radius)=>keepClear(pos,radius,obstacles),ui.feed)
   ui.onExit(online.leave)
   ui.onResults(begin,menu)
   const training=()=>state.mode===MODES.training
@@ -113,7 +113,9 @@ export function createGame(scene,ui) {
     playSound(phase)
   }
 
-  function kill(enemy,byPlayer=false,burst=true) {
+  const toyName=toy=>TEXT.toyNames[toy.skin]
+  function kill(enemy,byPlayer,burst=true,weapon,attacker) {
+    ui.feed(byPlayer?TEXT.you:toyName(attacker),toyName(enemy),weapon)
     if(byPlayer) {
       state.kills++
       state.combo=state.comboTime>0?state.combo+1:1
@@ -152,7 +154,7 @@ export function createGame(scene,ui) {
           continue
         }
         stunts.stomp(enemy)
-        kill(enemy,true)
+        kill(enemy,true,true,'stomp')
       }
     }
   }
@@ -160,7 +162,8 @@ export function createGame(scene,ui) {
     if(state.phase!=='playing' || state.swing>0 || !state.lives || (multiplayer() && online.phase!=='playing')) return false
     const weapon=state.weapon
     const targets=multiplayer()?online.targets:enemies
-    const impact=multiplayer()?target=>online.report(target,weapon):kill
+    const impact=multiplayer()?target=>online.report(target,weapon):
+      (target,byPlayer,burst)=>kill(target,byPlayer,burst,weapon)
     if(multiplayer()) online.swing(weapon)
     state.swing=A.cooldown[weapon]
     if(weapon>=D.start) {
@@ -189,6 +192,11 @@ export function createGame(scene,ui) {
   window.addEventListener('keydown',event=>{
     if(online.active) {
       if(state.phase!=='playing') return
+      if(event.code==='Tab') {
+        event.preventDefault()
+        ui.board(true,online)
+        return
+      }
       if(event.code==='Escape') return online.leave()
       if(state.follow && ['ArrowLeft','ArrowRight'].includes(event.code)) {
         event.preventDefault()
@@ -215,8 +223,11 @@ export function createGame(scene,ui) {
     else if(KEYS.attack.includes(event.code)) { keys.add(event.code); attack() }
     else keys.add(event.code)
   })
-  window.addEventListener('keyup',event=>keys.delete(event.code))
-  window.addEventListener('blur',()=>keys.clear())
+  window.addEventListener('keyup',event=>{
+    if(event.code==='Tab') ui.board(false)
+    keys.delete(event.code)
+  })
+  window.addEventListener('blur',()=>{keys.clear(); ui.board(false)})
   ui.onPlay(begin)
 
   function move(dt) {
@@ -309,7 +320,7 @@ export function createGame(scene,ui) {
     if(opponent && distance(pos,opponent.position)<F.clash) {
       const victim=Math.random()<F.winChance?opponent:enemy
       const winner=victim===enemy?opponent:enemy
-      kill(victim)
+      kill(victim,false,true,winner.role==='enemy'?'dagger':'flail',winner)
       winner.wind=0
       chirp('squeak')
       winner.cheer=P.celebrate
@@ -333,7 +344,10 @@ export function createGame(scene,ui) {
       blood.burst(position,'player')
       squish()
       hint(TEXT.hurt)
-      if(!state.lives) end('lost',TEXT.defeated(TEXT.toyNames[attacker.skin],weaponName(weapon)))
+      if(!state.lives) {
+        ui.feed(toyName(attacker),TEXT.you,weapon)
+        end('lost',TEXT.defeated(toyName(attacker),weaponName(weapon)))
+      }
     }
   }
 

@@ -70,7 +70,7 @@ async function page(name) {
     console.log(path)
   }
   await Promise.all(['Page','Runtime','Network'].map(domain=>ask(domain+'.enable')))
-  await ask('Emulation.setDeviceMetricsOverride',{width:900,height:600,deviceScaleFactor:0.65,mobile:false})
+  await ask('Emulation.setDeviceMetricsOverride',{width:810,height:540,deviceScaleFactor:0.6,mobile:false})
   await ask('Page.navigate',{url})
   await until(()=>evaluate('!!window.game'),name+' game load')
   const enter=()=>evaluate(`
@@ -117,8 +117,8 @@ try {
   console.log('host toy poses received')
   // Put the guest facing the host and wait for the real transport to catch up.
   if(process.argv.includes('--combat')) {
-    await Promise.all([a.evaluate('game.player.position.set(-1,0,6.2); game.player.rotation.y=0'),
-      b.evaluate('game.player.position.set(-1,0,8); game.player.rotation.y=Math.PI')])
+    await Promise.all([a.evaluate('game.player.position.set(2,0,0); game.player.rotation.y=0'),
+      b.evaluate('game.player.position.set(2,0,1.8); game.player.rotation.y=Math.PI')])
     await check('Math.abs([...game.online.remotes.values()][0].position.distanceTo(game.player.position)-1.8)<0.01','interpolation')
   }
   // Slow software rendering can outlive the first drop's reusable slot.
@@ -135,16 +135,19 @@ try {
     [...game.online.bots.values()].some(m=>m.received && m.visible) &&
     document.querySelector('#spectator').innerText.includes('entras en la siguiente')
   `),'late spectator renders players and toys')
-  const followed=()=>late.evaluate('game.state.follow.fighter.id')
-  const original=await followed()
-  await late.evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight'}))")
-  assert.notEqual(await followed(),original)
-  await late.evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowLeft'}))")
-  assert.equal(await followed(),original)
-  await late.evaluate("document.querySelector('#world').click()")
-  assert.notEqual(await followed(),original)
+  assert.ok(await late.evaluate(`(()=>{
+    const original=game.state.follow
+    window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight'}))
+    if(game.state.follow===original) return false
+    window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowLeft'}))
+    if(game.state.follow!==original) return false
+    document.querySelector('#world').click()
+    return game.state.follow!==original
+  })()`))
+  assert.equal(await a.evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{code:'Tab'}));document.querySelectorAll('#board:not([hidden]) tbody tr').length"),12)
   console.log('late spectator received both players and toys, camera switches')
   await Promise.all([...pages,late].map((p,i)=>p.screenshot(i===2?'late':'arena-'+i)))
+  assert.ok(await a.evaluate("window.dispatchEvent(new KeyboardEvent('keyup',{code:'Tab'}));document.querySelector('#board').hidden"))
   if(process.argv.includes('--combat')) {
     const lives=()=>a.evaluate('game.state.lives')
     const remoteHp=()=>b.evaluate('[...game.online.remotes.values()][0].fighter.hp')

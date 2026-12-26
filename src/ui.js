@@ -1,5 +1,6 @@
 // Title art, menus, sound control, in-game counters and the live compass map.
 import { TEXT, ONLINE, MODES, DROPS as D, RULES, MAPS, ARMS, FACTIONS, COMBAT } from './config.js'
+import { matchEvents } from './feed.js'
 import { soloResults } from './results.js'
 import { toggleSound } from './sound.js'
 
@@ -62,6 +63,7 @@ export function createUi() {
       <canvas id="map" width="320" height="320" aria-label="${TEXT.map}"></canvas>
     </section>
     <button id="sound" aria-label="${TEXT.soundOff}">${speaker}</button>`
+  const events=matchEvents(app)
   const solo=soloResults(app)
   const get=id=>document.getElementById(id)
   const sound=get('sound'), play=get('play'), menu=get('menu'), hud=get('hud')
@@ -79,6 +81,7 @@ export function createUi() {
     get('warning').hidden=phase!=='start'
     get('combo').getAnimations().forEach(anim=>anim.cancel())
     get('combo').textContent=''
+    events.reset(state)
     solo.show(state,reason)
     menu.hidden=playing || !!state.finished
     hud.hidden=!playing
@@ -118,6 +121,7 @@ export function createUi() {
   const hearts=[...get('lives').children]
   const ctx=get('map').getContext('2d')
   function update({online,state,player,enemies,gifts,drops}) {
+    events.update(online)
     const weapon=get('weapon').lastElementChild
     const name=ARMS.names[state.weapon], held=state.weapon>=D.start
     const label=held?D.ammo(name,state.ammo):name
@@ -159,7 +163,7 @@ export function createUi() {
       card.blur()
     })
   }
-  return {screen,update,combo,onResults:solo.onResults,onExit:leave=>get('exit').onclick=leave,onMap:choose=>selector('maps',choose),onMode:choose=>{
+  return {screen,update,combo,feed:events.feed,board:events.board,onResults:solo.onResults,onExit:leave=>get('exit').onclick=leave,onMap:choose=>selector('maps',choose),onMode:choose=>{
     selector('modes',index=>{
       choose(index)
       const online=index===MODES.online

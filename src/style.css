@@ -321,3 +321,25 @@ body:has(#lobby[open]) #menu {visibility:hidden}
   #solo {width:86vw; left:7vw; top:2vh; transform:none; max-height:65vh; font-size:14px}
   #solo dl {margin:.4em 0}
 }
+
+/* Short match log and live rankings. */
+#feed {
+  position:absolute; top:calc(var(--pad) + 115px); right:var(--pad); pointer-events:none;
+  display:grid; justify-items:end; gap:5px; width:min(34vw,290px); font-size:clamp(11px,1vw,15px)
+}
+#feed div {
+  background:#0c153dd9; border-right:3px solid #ff606c; border-radius:9px;
+  padding:5px 11px; text-align:right; color:#ffdc88; max-width:100%; overflow-wrap:anywhere
+}
+#feed b {display:block; color:white}
+#board {
+  position:absolute; z-index:3; top:50%; left:50%; transform:translate(-50%,-50%);
+  background:#0b133bea; border:2px solid #93f6e5; padding:16px; border-radius:20px;
+  width:min(94vw,800px); box-shadow:0 12px 60px #070f3699
+}
+#board h2 {font:32px "Lilita One",sans-serif; color:#ffdb75; margin:0 0 10px; text-align:center}
+#board .standings {max-height:65vh}
+@media(max-width:780px) {
+  #feed {top:calc(var(--pad) + 95px)}
+  #feed div:nth-child(n+3) {display:none}
+}
