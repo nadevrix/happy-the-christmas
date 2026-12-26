@@ -5,10 +5,10 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { MODELS } from './config.js'
 import { group } from './shapes.js'
 import { gingerbread } from './gingerbread.js'
-import { santa, snowman, present } from './characters.js'
+import { santa, snowman, present, sleigh } from './characters.js'
 import { pine, christmasTree } from './trees.js'
 
-const builtins = { player:santa, gift:present, enemy:snowman, rival:gingerbread, tree:pine, goal:christmasTree }
+const builtins = { player:santa, sleigh, gift:present, enemy:snowman, rival:gingerbread, tree:pine, goal:christmasTree }
 const loader = new GLTFLoader()
 const files = document.querySelector('meta[name=models]').content.split(' ')
 
@@ -31,14 +31,18 @@ async function load(role) {
     try {
       const data = await loader.loadAsync('/models/'+spec.file)
       data.scene.traverse(obj => {
-        if (obj.isMesh) obj.castShadow = obj.receiveShadow = true
+        if (!obj.isMesh) return
+        obj.castShadow = obj.receiveShadow = true
+        // Keep the base texture and drop volume, transmission and metallic shading.
+        const opaque=mat=>new T.MeshLambertMaterial({map:mat.map,color:mat.color})
+        obj.material=Array.isArray(obj.material)?obj.material.map(opaque):opaque(obj.material)
       })
       return {model:normalize(data.scene,spec), clip:data.animations[0], external:true}
     } catch (error) {
       console.warn('Using built-in '+role, error)
     }
   }
-  return {model:normalize(builtins[role](),spec)}
+  return {model:normalize(builtins[role](),{...spec,turn:0})}
 }
 
 export async function loadModels() {

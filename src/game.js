@@ -29,7 +29,7 @@ export function createGame({player,enemies,gifts,forest,particles,blood},ui) {
   }
   const state = {...initial,phase:'start'}
   const keys=new Set(), position=player.position
-  const obstacles=[origin,...forest.obstacles]
+  const obstacles=[origin,R.sleigh,...forest.obstacles]
   const push=new T.Vector3()
   let knock=0, elapsed=0, nearTree=false
   function hint(text,seconds=R.hintSeconds) {
@@ -225,7 +225,7 @@ export function createGame({player,enemies,gifts,forest,particles,blood},ui) {
       playSound('gift')
       hint(state.remaining?TEXT.picked(state.remaining):TEXT.home)
     }
-    const close=distance(position,origin)<=R.finishRadius
+    const close=distance(position,origin)<=R.finishRadius || distance(position,R.sleigh)<=R.sleigh.delivery
     if(close && !state.remaining) return end('won',TEXT.victory(Math.ceil(state.time)))
     if(close && !nearTree) hint(TEXT.tree)
     nearTree=close

@@ -33,6 +33,9 @@ export function candyCane(player,menu=false) {
     if(arm) {
       arm.rotation.x=C.raisedArm*intensity
       grip.position.copy(player.worldToLocal(arm.localToWorld(hand.set(...C.mitten))))
+    } else {
+      // Follow the single-mesh plush as it bobs through its running stride.
+      grip.position.set(...C.grip).add(player.children[0].position)
     }
     grip.rotation.y=yaw
     cane.rotation.z=menu?C.menuTilt:C.idleTilt*(1-intensity)

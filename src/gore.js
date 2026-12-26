@@ -44,13 +44,30 @@ function snowParts() {
   return [hat,carrot,head,body].map(batch)
 }
 
-export function gore(scene) {
+function plushParts() {
+  const pieces=[]
+  for(const r of G.scraps) {
+    const piece=group()
+    ball(piece,G.fabric,0,0,0,r,r/2,r)
+    pieces.push(batch(piece))
+  }
+  for(const r of G.puffs) {
+    const puff=group()
+    ball(puff,G.stuffing,0,0,0,r)
+    ball(puff,G.stuffing,r,0,0,r/2)
+    ball(puff,G.stuffing,-r/2,r/2,0,r)
+    pieces.push(batch(puff))
+  }
+  return pieces
+}
+
+export function gore(scene,plush) {
   const stains=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
     color:G.stain,map:stainTexture(),alphaTest:0.5,depthWrite:false,
   }),G.maxSplats)
   const spray=new T.InstancedMesh(new T.SphereGeometry(1,G.dropSegments,G.dropSegments),new T.MeshBasicMaterial(),G.capacity)
   const direction=new T.Vector3(), dummy=new T.Object3D(), ink=G.blood.map(c=>new T.Color(c))
-  const drops=[], chunks=[], pieces={enemy:snowParts(),rival:crumbs()}
+  const drops=[], chunks=[], pieces={enemy:plush?plushParts():snowParts(),rival:crumbs()}
   let cursor=0
   for(const mesh of [stains,spray]) {
     mesh.frustumCulled=false

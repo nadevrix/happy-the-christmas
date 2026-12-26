@@ -75,6 +75,46 @@ function star(root) {
   glow(topper,0xffe269,0,0,0.246,2.17,0.74)
 }
 
+const bulbs = [0xffd146,0xff5966,0xffe378,0x4fffe2,0xff9a20,0xff72b7,0xffe470,0x6eaaff]
+
+function lightHalos(root,positions,colors) {
+  const dots=new T.BufferGeometry()
+  dots.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  dots.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  const string = new T.Points(dots,new T.PointsMaterial({
+    size:1.52,map:glowMap,transparent:true,vertexColors:true,depthWrite:false,blending:T.AdditiveBlending,
+  }))
+  string.name='lights'
+  root.add(string)
+}
+
+// Fit each light to the actual foliage once, keeping the star sculpted by Tripo.
+export function lightTripoTree(root,height) {
+  const c=VIEW.tripoLights
+  const fir=root.children[0], strand=group(root)
+  const ray=new T.Raycaster(), positions=[], colors=[]
+  fir.updateWorldMatrix(true,true)
+  for(let i=0;i<VIEW.lights;i++) {
+    const t=i/VIEW.lights, a=t*Math.PI*2*c.turns
+    const outward=new T.Vector3(Math.cos(a),0,Math.sin(a))
+    ray.ray.origin.copy(outward).multiplyScalar(height)
+    ray.ray.origin.y=c.bottom+t*(c.top-c.bottom)
+    ray.ray.direction.copy(outward).negate()
+    const hit=ray.intersectObject(fir,true)[0]
+    if(!hit) continue
+    const p=hit.point.addScaledVector(outward,c.offset)
+    const color=bulbs[i%bulbs.length]
+    positions.push(...p.toArray())
+    colors.push(...new T.Color(color).toArray())
+    ball(strand,paint(color,false),...p.toArray(),c.radius,c.radius,c.radius,7)
+  }
+  batch(strand)
+  lightHalos(root,positions,colors)
+  const halo=group(root,0,c.starY,0)
+  halo.name='topper'
+  glow(halo,c.glowColor,0,0,c.starZ,c.glowSize,c.glowStrength)
+}
+
 export function christmasTree() {
   const root = group(), rnd=randomStream(VIEW.seed)
   cylinder(root,0x72311e,0,0.91,0,0.304,0.437,1.82)
@@ -86,7 +126,6 @@ export function christmasTree() {
   }
   const radius = y => Math.max(...tiers.filter(t=>t[0]<=y).map(([b,r,h])=>r*(1-(y-b)/h)))+0.115
   const positions=[], colors=[], cord=[]
-  const bulbs = [0xffd146,0xff5966,0xffe378,0x4fffe2,0xff9a20,0xff72b7,0xffe470,0x6eaaff]
   for(let i=0;i<VIEW.lights;i++) {
     const t = i/VIEW.lights, y=1.23+t*6.43
     const a = t*Math.PI*2*VIEW.garlandTurns
@@ -99,14 +138,7 @@ export function christmasTree() {
     ball(root,paint(color,false),...p,0.072,0.086,0.072,7)
   }
   part(root,new T.TubeGeometry(new T.CatmullRomCurve3(cord),240,0.016,4),paint(0xffc04d,false))
-  const dots=new T.BufferGeometry()
-  dots.setAttribute('position',new T.Float32BufferAttribute(positions,3))
-  dots.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  const string = new T.Points(dots,new T.PointsMaterial({
-    size:1.52,map:glowMap,transparent:true,vertexColors:true,depthWrite:false,blending:T.AdditiveBlending,
-  }))
-  string.name='lights'
-  root.add(string)
+  lightHalos(root,positions,colors)
   const palette=[0xed1032,0xffb20a,0xe61739,0x269dff,0xff7c08,0xdf0d31]
   for (let i=0;i<VIEW.baubles;i++) {
     const y=1.17+6.11*i/VIEW.baubles, a=i*2.399

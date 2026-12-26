@@ -5,12 +5,13 @@ export const MODELS = {
   enemy:  { file: 'enemy.glb', height: 2, turn: 0 },
   rival:  { file: 'rival.glb', height: 1.85, turn: 0 },
   tree:   { file: 'tree.glb', height: 4.5, turn: 0 },
+  sleigh: { file: 'sleigh.glb', height: 3, turn: 0.67, passenger: true },
   goal:   { file: 'goal.glb', height: 9, turn: 0 },
 }
 
 export const TEXT = {
   title: ['Slay', 'Bells'],
-  story: 'The toys went feral this Christmas. Take the gifts back. Messily.',
+  story: 'The toys went feral. Get the gifts back to the sleigh. Messily.',
   warning: 'Cartoon gore', attack: 'Swing', space: 'Space', mouse: 'Left click',
   kills: 'Kills', combos: ['SLEIGH-ER!', 'HO HO NO!', 'DECK THE HALLS!'],
   combo: (word,count)=>count>1 ? `${word} ×${count}` : word,
@@ -22,7 +23,7 @@ export const TEXT = {
   guide: 'Find the gold dots on your map',
   picked: n => n === 1 ? 'Only one gift left!' : `Gift rescued! ${n} to go`,
   hurt: 'Ouch! Swing back with Space or left click!',
-  home: 'All gifts found! Return to the glowing tree!',
+  home: 'All gifts found! Reach the sleigh by the tree!',
   tree: 'Find all the gifts first!',
   hurry: 'Hurry! Time is running out!',
   won: ['Silent night.', 'Finally.'], lost: ['You got', 'unwrapped.'],
@@ -38,6 +39,7 @@ export const KEYS = {
 }
 export const RULES = {
   seconds: 90, lives: 3, urgent: 10, hintSeconds: 2.6, introSeconds: 5,
+  sleigh: {x:-3.2, z:3.5, r:1.46, delivery:2.75, seat:0.72, baseScale:[0.93,0.68,0.9], yaw:1.02},
   radius: 22, spawn: [0,16], walk: 5, sprint: 8.6, stride: 2.3,
   playerRadius: 0.43, trunkRadius: 0.76, goalRadius: 1.65, finishRadius: 3.35,
   pickupRadius: 1.3, chaseRadius: 8, giveUpRadius: 11, hitRadius: 1.19,
@@ -52,11 +54,13 @@ export const RULES = {
   ],
 }
 export const VIEW = {
-  menu: { fov: 44, distance: 14, height: 2.6, focus: 3.37, offset: 0.19, orbit: 0.068 },
+  menu: { fov: 44, distance: 14.95, height: 2.6, focus: 3.65, offset: 0.19, orbit: 0.068 },
   play: { fov: 58, distance: 7.55, height: 5.32, focus: 2.88, lead: 3.35, smoothing: 12 },
   fog: 0x647dc6, fogNear: 12, fogFar: 54, moon: 0xc6e3ff, warmth: 0xff9036,
   forestRings: [[25,38],[32,46],[41,57]], peaks: 33, huts: 7, hutRadius: 26.5, poles: 54,
   snow: 2650, snowSpeed: 1.08, stars: 1350, flakesArea: 54, flakesHeight: 20,
+  tripoLights: {bottom:1.6, top:6.82, turns:4, offset:0.084, radius:0.069,
+    starY:8.19, starZ:0.55, glowSize:4.5, glowColor:0xffb431, glowStrength:0.93},
   lights: 142, baubles: 56, garlandTurns: 5, twinkle: 3,
   pickupParticles: 34, particleLife: 0.82, trailInterval: 0.07,
   maxPixelRatio: 1.65, shadowSize: 2048, seed: 1225,
@@ -76,10 +80,10 @@ export const COMBAT = {
       {opacity:0,transform:'translate(-50%,-60%) rotate(-6deg)'}
     ],
   reach: 2.4, swingTime: 0.32, mouseButton: 0,
-  grip: [-0.49,0.5,0.08], mitten: [0,-0.41,0], bottom: -0.24,
+  grip: [-0.815,1.11,-0.015], mitten: [0,-0.41,0], bottom: -0.24,
   shaft: 1.39, hook: 0.277, thickness: 0.094, stripes: 18, sides: 12,
   idleTilt: 0.34, sweep: 1.34, swingLift: 1.44, raisedArm: -1.19,
-  windup: 0.19, recovery: 0.78, menuTilt: -0.03, slashLength: 1.14, trailAngle: 1.12,
+  windup: 0.19, recovery: 0.78, menuTilt: -0.11, slashLength: 1.14, trailAngle: 1.12,
   trailWidth: 0.19, trailHeight: 0.95, trailAlpha: 0.64,
   red: 0xff0c35, white: 0xfff9df, trailColor: 0xffedac,
 }
@@ -91,6 +95,7 @@ export const GORE = {
   maxSplats: 80, splatSize: [3.1,5.2], hitScale: 0.48, splatY: 0.026,
   stain: 0xce0024, textureSize: 256, poolRadius: 0.21, streaks: 21, satellites: 32,
   streakLength: [0.2,0.41], streakWidth: [0.009,0.059], fleck: [0.007,0.027],
+  stuffing: 0xfff3dc, fabric: 0xc20822, scraps: [0.18,0.24,0.16], puffs: [0.24,0.19,0.29,0.18],
   chunkCap: 36, chunkLife: 2.7, fade: 0.46, bounce: 0.48, drag: 0.7,
   spin: 9, floor: 0.16, chunkSpeed: 0.72, snow: 0xf6fcff, carrot: 0xff6100,
   hat: 0x1f1838, band: 0xe00829, head: 0.38, body: 0.48,

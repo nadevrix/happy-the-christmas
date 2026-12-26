@@ -3,8 +3,8 @@ import * as T from 'three'
 import { VIEW, RULES, MODELS, FACTIONS } from './config.js'
 import { group } from './shapes.js'
 import { candyCane } from './cane.js'
-import { present } from './characters.js'
-import { glow } from './trees.js'
+import { present, sleigh as sleighBase } from './characters.js'
+import { glow, lightTripoTree } from './trees.js'
 import { forest } from './forest.js'
 import { sky } from './sky.js'
 import { world, shadow } from './world.js'
@@ -67,10 +67,25 @@ export function stage(renderer,models) {
   const cast=titleCast(scene,models)
   const particles=effects(scene)
   const goal=prop(scene,models.create('goal'),0,0)
+  if(models.stock.goal.external) lightTripoTree(goal,MODELS.goal.height)
   const topper=goal.getObjectByName('topper'), lights=goal.getObjectByName('lights')
   shadow(scene,7.86,7.86)
   const playing=group(scene)
-  const blood=gore(playing)
+  const parking=RULES.sleigh, spec=MODELS.sleigh
+  const sleigh=group(playing,parking.x,0,parking.z)
+  const cargo=models.create('sleigh')
+  sleigh.add(cargo)
+  // The supplied trineo.glb is a snowman. Seat it on runners at the configured total height.
+  if(models.stock.sleigh.external && spec.passenger) {
+    const base=sleighBase()
+    base.scale.set(...parking.baseScale)
+    base.rotation.y=parking.yaw
+    sleigh.add(base)
+    cargo.scale.setScalar((spec.height-parking.seat)/spec.height)
+    cargo.position.y=parking.seat
+  }
+  shadow(sleigh,spec.height,spec.height)
+  const blood=gore(playing,models.stock.enemy.external)
   const player=prop(playing,models.create('player'),0,0)
   shadow(player,1.68,1.04)
   const santa=animateSanta(player)
@@ -115,7 +130,8 @@ export function stage(renderer,models) {
     }
     // Turn the central tree translucent only while it blocks the follow camera.
     const {x,z}=player.position
-    const blocking=!menu && z<0 && camera.position.z>-2 && Math.abs(x)<2.93
+    sleigh.visible=!(z<parking.z && z>parking.z-spec.height && Math.abs(x-parking.x)<parking.r)
+    const blocking=!menu && z<0 && camera.position.z>-2 && Math.abs(x)<3.45
     if(blocking!==obscured) {
       obscured=blocking
       goal.traverse(o=>{

@@ -19,7 +19,7 @@ Vite + three.js, plain JavaScript modules, one static page. No framework, no phy
 - `index.html`, `package.json`, `package-lock.json` and `vite.config.js` define the entry page, dependencies, strict port and GLB inventory.
 - `src/main.js` starts the game and advances the simulation.
 - `src/game.js` handles controls, attacks, kills, toy duels, respawns and win/loss conditions.
-- `src/stage.js` animates the cast. `src/camera.js` frames the action.
+- `src/stage.js` animates the cast and places the sleigh beside the tree. `src/camera.js` frames the action.
 - `src/world.js`, `src/sky.js` and `src/forest.js` handle the clearing, weather and trees.
 - `src/models.js` loads GLBs and selects fallbacks built with `src/shapes.js`, `src/characters.js`, `src/gingerbread.js` and `src/trees.js`.
 - `src/cane.js` animates the striped weapon and swing arc.
@@ -33,7 +33,7 @@ Keep this section true: when a file is added or changes its job, update the list
 
 ## Tripo models
 
-- Each role (`player`, `gift`, `enemy`, `rival`, `tree`, `goal`, and any new one) looks for `public/models/<role>.glb`. If the file is missing the game uses a simple built-in shape for that role, so it always runs. Check that a file exists before loading it (the dev server answers a missing file with the HTML page).
+- Each role (`player`, `gift`, `enemy`, `rival`, `tree`, `goal`, `sleigh`, and any new one) looks for `public/models/<role>.glb`. If the file is missing the game uses a simple built-in shape for that role, so it always runs. Check that a file exists before loading it (the dev server answers a missing file with the HTML page).
 - Every model is scaled to the height set in `config.js` and rested on the ground, whatever size it was exported at; a `turn` value rotates one that faces the wrong way. A rigged model plays its first animation.
 - Tripo models are heavy. A role drawn many times (trees) must stay cheap: few copies or `THREE.InstancedMesh`.
 

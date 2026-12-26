@@ -1,4 +1,4 @@
-// Built-in Santa, snowman and ribbon-wrapped parcel models, facing local +Z.
+// Built-in Santa, snowman, sleigh and ribbon-wrapped parcel models, facing local +Z.
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { group, ball, box, part, cylinder, rod, batch } from './shapes.js'
@@ -101,4 +101,21 @@ export function present(color=0xf5193c, ribbon=gold) {
   box(root,ribbon,0,0.706,0,0.941,0.208,0.156)
   ball(root,ribbon,0,0.87,0,0.094)
   return batch(root)
+}
+
+export function sleigh() {
+  const base=group()
+  for(const side of [-1,1]) {
+    const x=side*0.72
+    box(base,gold,x,0.09,0,0.13,0.18,3.25)
+    rod(base,gold,[x,0.09,1.6],[x,0.49,1.91],0.09)
+    ball(base,gold,x,0.51,1.91,0.135)
+    for(const z of [-0.8,0.8]) box(base,boot,x,0.4,z,0.11,0.65,0.14)
+    box(base,red,x,1.17,0,0.22,0.94,2.65)
+    box(base,gold,x,1.68,0,0.25,0.11,2.69)
+  }
+  box(base,red,0,0.84,0,1.69,0.52,2.67)
+  box(base,red,0,1.55,-1.29,1.72,1.51,0.23)
+  box(base,gold,0,2.32,-1.29,1.79,0.14,0.27)
+  return batch(base)
 }
