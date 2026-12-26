@@ -12,11 +12,15 @@ Codex Community Hackathon, Santa Cruz (Bolivia), today. The challenge, from the 
 
 ## Stack and layout
 
-Vite + three.js, plain JavaScript modules, one static page. No framework, no physics engine, no server, no accounts.
+Vite + three.js, plain JavaScript modules, one static page. A Cloudflare Worker serves the build and a single Durable Object runs online rounds. No framework, no physics engine, no accounts.
 
-- `src/config.js` : every text and number of the game (time, lives, counts, speeds) and which model file plays each role. Mode and map presets, controls, weapons, supply drops, the original score and animation settings live here.
+- `src/config.js` : game text, local settings (time, lives, counts, speeds) and which model file plays each role. Mode and map presets, controls, weapons, supply drops, the original score and animation settings live here.
 - Keep the other modules small with one job each and a one-line comment on top saying what each holds.
 - `index.html`, `package.json`, `package-lock.json` and `vite.config.js` define the entry page, dependencies, strict port and GLB inventory.
+- `wrangler.jsonc` defines static assets, the SQLite-backed Arena binding and round durations.
+- `server/worker.js` handles /room, lobby timers, host selection and WebSocket broadcasts. `server/round.js` owns the roster, ring schedule, hearts, deaths and ranking.
+- `src/net.js` is the standalone WebSocket client with clock sync and pose interpolation. See README's Online section for game integration.
+- `server/test-room.mjs` tests three clients across two rounds with Node's global WebSocket.
 - `src/main.js` starts the game and advances the simulation.
 - `src/game.js` handles mode rules, controls, movement, jumps, stomps, toy duels, respawns and win/loss conditions.
 - `src/stage.js` animates the cast and places the sleigh beside the tree. `src/camera.js` frames the action.
@@ -47,6 +51,8 @@ Keep this section true: when a file is added or changes its job, update the list
 ```
 npm run dev          # http://localhost:5173 . If the port already answers, the game is already running: do not start another
 npm run build        # must pass before you say something is done
+npx wrangler dev --port 8787 --var COUNTDOWN_SECONDS:3  # built game and local online room
+node server/test-room.mjs  # second terminal, empty local room
 node ../tools/look.mjs http://localhost:5173 --wait 3                  # the start screen
 node ../tools/look.mjs http://localhost:5173 --click "Play" --wait 4   # in play
 ```
