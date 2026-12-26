@@ -148,3 +148,14 @@ export const ARMS={
   sliceTime:1.05, spread:1.55, fall:0.9, seam:0.355, bloodWidth:2.5, sheetHeight:0.95,
   trailSegments:24, heldHeight:0.29, katanaTip:0.25,
 }
+
+export const ACTING={
+  windup:0.31, celebrate:0.54, bounce:0.73, stride:3.5, bob:0.15, tilt:0.145,
+  lean:0.18, pull:0.34, swing:1.5, recovery:0.22, flinch:0.36, pain:0.44,
+  twist:0.61, runTilt:0.085, sprintBob:0.18, walkBob:0.119, victorySpin:2.3,
+  paw:[-0.53,0.78,0.42], hand:[-0.71,1.04,0.09],
+  icicle:[0,0.44,0,0,0.138,0.89,6], haft:[0,0,0,0.055,0.055,0.51],
+  pommel:[0,0.087,0,0.174,0.174,0.07], chainStart:[0,0.24,0], chainEnd:[-0.324,0.566,0],
+  chainRadius:0.024, ornament:0.222, stripe:0.065, brandish:0.53, weaponAngle:0.46,
+  throwYaw:1.73, lobPitch:1.23, follow:-0.46, reachBack:0.36,
+}

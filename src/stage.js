@@ -1,7 +1,8 @@
 // Populate the clearing and animate the cast, props, tree lights and camera.
 import * as T from 'three'
 import { stunts as createStunts } from './stunts.js'
-import { JUMP as J, VIEW, RULES, MODELS, FACTIONS } from './config.js'
+import { equip, poseToy, posePlayer } from './acting.js'
+import { ACTING as P, JUMP as J, VIEW, RULES, MODELS, FACTIONS } from './config.js'
 import { group } from './shapes.js'
 import { candyCane } from './cane.js'
 import { present, sleigh as sleighBase } from './characters.js'
@@ -49,15 +50,16 @@ function titleCast(scene,models) {
 function animateSanta(player) {
   const [lf,rf,la,ra]=['leftFoot','rightFoot','leftArm','rightArm'].map(name=>player.getObjectByName(name))
   return (state,time)=>{
-    player.visible=!state.safe || Math.sin(state.safe*22)>-0.38
+    player.visible=state.flinch>0 || !state.safe || Math.sin(state.safe*22)>-0.38
     const swing=state.speed?Math.sin(state.step):0
     if(lf && rf && la && ra) {
       lf.rotation.x=ra.rotation.x=swing*0.76
       rf.rotation.x=la.rotation.x=-swing*0.76
     }
+    posePlayer(player.children[0],state,swing)
     const stretch=1+J.stretch*state.height/J.height-J.squash*state.landing/J.recover
     player.children[0].scale.set(1/Math.sqrt(stretch),stretch,1/Math.sqrt(stretch))
-    player.children[0].position.y=state.height+Math.abs(swing)*0.098+Math.sin(time*3)*0.012
+    player.children[0].position.y=state.height+Math.abs(swing)*(state.speed>RULES.walk?P.sprintBob:P.walkBob)+Math.sin(time*3)*0.012
   }
 }
 
@@ -90,16 +92,19 @@ export function stage(renderer,models) {
   shadow(sleigh,spec.height,spec.height)
   const stunts=createStunts(playing)
   const blood=gore(playing,models.stock.enemy.external)
-  const player=prop(playing,models.create('player'),0,0)
+  const player=group(playing)
+  player.add(models.create('player'))
   shadow(player,1.68,1.04)
   const santa=animateSanta(player)
   const swing=candyCane(player)
   function faction(role,homes) {
     return homes.map(([x,z])=>{
-      const toy=prop(playing,models.create(role),x,z)
+      const toy=group(playing,x,0,z)
+      toy.add(models.create(role))
       shadow(toy,1.87,1.42)
       toy.role=role
       toy.home=[x,z]
+      equip(toy)
       return toy
     })
   }
@@ -126,11 +131,7 @@ export function stage(renderer,models) {
         gift.children[0].position.y=0.19+Math.sin(time*3+i)*0.097
         gift.rotation.y=time*1.53+i
       })
-      enemies.forEach((enemy,i)=>{
-        const t=time*(enemy.chasing?9:4)+i
-        enemy.children[0].rotation.z=Math.sin(t)*0.085
-        enemy.children[0].position.y=Math.abs(Math.sin(t))*0.13
-      })
+      enemies.forEach(poseToy)
     }
     // Turn the central tree translucent only while it blocks the follow camera.
     const {x,z}=player.position

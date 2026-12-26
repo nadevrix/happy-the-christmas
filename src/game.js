@@ -1,7 +1,7 @@
 // Run state, keyboard controls, collisions, enemy pursuit and the two endings.
 import { strike } from './attacks.js'
 import * as T from 'three'
-import { RULES as R, TEXT, KEYS, COMBAT as C, ARMS as A, GORE, JUMP as J, FACTIONS as F } from './config.js'
+import { RULES as R, TEXT, KEYS, COMBAT as C, ARMS as A, ACTING as P, GORE, JUMP as J, FACTIONS as F } from './config.js'
 import { playSound, unlock, squish } from './sound.js'
 
 const origin = {x:0,z:0,r:R.goalRadius}
@@ -26,7 +26,7 @@ export function createGame({player,enemies,gifts,gear,forest,particles,blood,stu
   const initial = {
     remaining:gifts.length, collected:0, total:gifts.length, time:R.seconds, lives:R.lives,
     safe:0, hint:'', hintTime:0, step:0, speed:0, shake:0, swing:0, slow:0,
-    weapon:0, lunge:0, heading:0, air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
+    weapon:0, flinch:0, lunge:0, heading:0, air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
   }
   const state = {...initial,phase:'start'}
   const keys=new Set(), position=player.position
@@ -48,6 +48,7 @@ export function createGame({player,enemies,gifts,gear,forest,particles,blood,stu
     player.rotation.y=Math.PI
     enemies.forEach(enemy=>{
       const [x,z]=enemy.home
+      enemy.wind=enemy.cheer=enemy.follow=enemy.step=0
       enemy.respawn=0
       enemy.position.set(x,0,z)
       enemy.chasing=false
@@ -171,6 +172,7 @@ export function createGame({player,enemies,gifts,gear,forest,particles,blood,stu
       if(distance(enemy.position,position)>F.spawnBuffer &&
          !obstacles.some(o=>distance(enemy.position,o)<o.r+R.enemyRadius)) break
     }
+    enemy.wind=enemy.cheer=enemy.follow=enemy.step=0
     enemy.visible=true
     enemy.chasing=false
     enemy.respawn=0
@@ -178,6 +180,9 @@ export function createGame({player,enemies,gifts,gear,forest,particles,blood,stu
 
   function chase(enemy,i,dt) {
     const pos=enemy.position
+    enemy.follow=Math.max(0,enemy.follow-dt)
+    enemy.cheer=Math.max(0,enemy.cheer-dt)
+    if(enemy.cheer>0) return
     const d=distance(pos,position)
     enemy.chasing=d<(enemy.chasing?R.giveUpRadius:R.chaseRadius)
     let opponent, nearest=Math.min(d,F.duelRange)
@@ -193,17 +198,29 @@ export function createGame({player,enemies,gifts,gear,forest,particles,blood,stu
     const a=elapsed*R.patrolSpeed/R.patrolDistance+i*2.45
     const target=opponent?opponent.position:enemy.chasing?position:{x:x+Math.cos(a)*R.patrolDistance,z:z+Math.sin(a)*R.patrolDistance}
     const dx=target.x-pos.x,dz=target.z-pos.z
-    const speed=opponent?F.charge:enemy.chasing?R.enemySpeed:R.patrolSpeed
+    const winding=opponent?nearest<F.clash:(!state.safe && !state.air && d<R.hitRadius)
+    enemy.wind=winding?Math.min(P.windup,enemy.wind+dt):0
+    const speed=winding?0:opponent?F.charge:enemy.chasing?R.enemySpeed:R.patrolSpeed
     const step=Math.min(1,dt*speed/(Math.hypot(dx,dz)||1))
+    enemy.step+=step*Math.hypot(dx,dz)*P.stride
     pos.x+=dx*step
     pos.z+=dz*step
     face(enemy,dx,dz,dt)
     keepClear(pos,R.enemyRadius,obstacles)
+    if(enemy.wind<P.windup) return
+    enemy.wind=0
+    enemy.follow=P.recovery
     if(opponent && distance(pos,opponent.position)<F.clash) {
-      kill(Math.random()<F.winChance?opponent:enemy)
-      if(!enemy.visible) return
+      const victim=Math.random()<F.winChance?opponent:enemy
+      const winner=victim===enemy?opponent:enemy
+      kill(victim)
+      winner.wind=0
+      winner.cheer=P.celebrate
+      winner.follow=P.recovery
+      return
     }
     if(!state.air && !state.safe && distance(pos,position)<R.hitRadius) {
+      state.flinch=P.flinch
       state.lives--
       state.safe=R.safeTime
       state.shake=R.shake
@@ -236,6 +253,7 @@ export function createGame({player,enemies,gifts,gear,forest,particles,blood,stu
       playSound('tick')
       if(prev===R.urgent+1 && state.remaining) hint(TEXT.hurry)
     }
+    state.flinch=Math.max(0,state.flinch-dt)
     state.safe=Math.max(0,state.safe-dt)
     state.shake=Math.max(0,state.shake-realTime)
     state.hintTime=Math.max(0,state.hintTime-dt)

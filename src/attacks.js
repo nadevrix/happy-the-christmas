@@ -35,6 +35,7 @@ export function strike({player,enemies,state,kill,stunts,blood,pushBlast,gear}) 
           .sort((a,b)=>a.position.distanceTo(start)-b.position.distanceTo(start))[0]
         if(!target && !first) return
         const projectile=gear[2].clone(), end=target?target.position.clone():at(A.starRange)
+        projectile.visible=true
         stunts.animate(projectile,A.hop,t=>{
           if(target?.visible) end.copy(target.position)
           end.y=A.throwHeight
@@ -53,6 +54,7 @@ export function strike({player,enemies,state,kill,stunts,blood,pushBlast,gear}) 
     }
     case 3: {
       const bomb=gear[3].clone(), end=at(A.bombReach)
+      bomb.visible=true
       let beat=-1
       stunts.animate(bomb,A.fuse,t=>{
         const u=Math.min(1,t/A.lobFraction)

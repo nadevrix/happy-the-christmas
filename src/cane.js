@@ -1,7 +1,7 @@
 // A striped hook anchored to the mitten, with a brief crescent swing trail.
 import * as T from 'three'
 import { arsenal } from './weapons.js'
-import { ARMS as A, COMBAT as C } from './config.js'
+import { ACTING as P, ARMS as A, COMBAT as C } from './config.js'
 import { group, part, batch, ball } from './shapes.js'
 
 export function candyCane(player,menu=false) {
@@ -39,7 +39,7 @@ export function candyCane(player,menu=false) {
       grip.position.copy(player.worldToLocal(arm.localToWorld(hand.set(...C.mitten))))
     } else {
       // Follow the single-mesh plush as it bobs through its running stride.
-      grip.position.set(...C.grip).add(player.children[0].position)
+      grip.position.copy(player.worldToLocal(player.children[0].localToWorld(hand.set(...C.grip))))
     }
     grip.rotation.y=yaw
     cane.rotation.z=menu?C.menuTilt:C.idleTilt*(1-intensity)
@@ -55,12 +55,16 @@ export function candyCane(player,menu=false) {
       grip.rotation.y=0
       if(i===0) {
         grip.rotation.y=yaw
+        grip.position.x+=intensity*swing
         item.rotation.x=C.swingLift*intensity
       } else if(i===1) {
         item.rotation.x=Math.PI/2*intensity
-        item.position.z=A.thrust*intensity
+        grip.position.z+=P.reachBack*intensity
       }
     })
+    if(!menu && weapon===2) grip.rotation.y=P.throwYaw*intensity
+    if(!menu && weapon===3) grip.rotation.x=P.lobPitch*intensity
+    else grip.rotation.x=0
     trail.visible=!menu && weapon===0 && swing>0 && remaining>0
     trail.material.opacity=C.trailAlpha*intensity
   }
