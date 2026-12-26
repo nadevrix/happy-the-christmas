@@ -1,5 +1,8 @@
 # Happy the Christmas
 
+**Jugar ahora:** https://happy-the-christmas.michi-hack-web.workers.dev  
+**Video de la demo:** https://youtu.be/wjhkTejy2sg
+
 Los juguetes se volvieron salvajes. Lleva los regalos al trineo. Que salpique.
 
 Juego navideño en 3D en tercera persona, con combates y violencia sangrienta de caricatura. Recoge los ocho regalos marcados en dorado y llévalos al trineo junto al árbol grande.
