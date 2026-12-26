@@ -2,7 +2,7 @@
 import { disarm } from './drops.js'
 import { strike } from './attacks.js'
 import * as T from 'three'
-import { RULES as R, DROPS as D, MAPS, TEXT, KEYS, COMBAT as C, ARMS as A, ACTING as P, GORE, JUMP as J, FACTIONS as F } from './config.js'
+import { RULES as R, DROPS as D, MODES, MAPS, TEXT, KEYS, COMBAT as C, ARMS as A, ACTING as P, GORE, JUMP as J, FACTIONS as F } from './config.js'
 import { playSound, unlock, squish, chirp } from './sound.js'
 
 const origin = {x:0,z:0,r:R.goalRadius}
@@ -29,10 +29,14 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     safe:0, hint:'', hintTime:0, step:0, speed:0, shake:0, swing:0, slow:0,
     weapon:0, ammo:0, reserve:0, flinch:0, lunge:0, heading:0, air:0, height:0, landing:0, kills:0, combo:0, comboTime:0,
   }
-  const state = {...initial,phase:'start',map:0}
+  const state = {...initial,phase:'start',map:0,mode:MODES.default}
   const keys=new Set(), position=player.position
   let obstacles=[]
   const velocity=new T.Vector3()
+  const training=()=>state.mode===MODES.training
+  ui.onMode(index=>{
+    if(state.phase!=='playing') state.mode=index
+  })
   ui.onMap(index=>{
     if(state.phase!=='playing') state.map=index
   })
@@ -48,7 +52,7 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     keys.clear()
     Object.assign(state,initial,{phase:'playing'})
     const map=MAPS[state.map]
-    selectMap(map)
+    selectMap(training()?{...map,enemies:[]}:map)
     delivery.reset()
     obstacles=[origin,R.sleigh,...forest.obstacles.filter((_,i)=>map.trees.includes(R.trees[i]))]
     velocity.set(0,0,0)
@@ -74,7 +78,7 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     particles.clear()
     blood.clear()
     stunts.clear()
-    hint(TEXT.intro,R.introSeconds)
+    hint(training()?MODES.intro:TEXT.intro,R.introSeconds)
     ui.screen(state)
     playSound('start')
   }
@@ -229,10 +233,10 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     }
     const [x,z]=enemy.home
     const a=elapsed*R.patrolSpeed/R.patrolDistance+i*2.45
-    const loot=delivery.target(enemy)
+    const loot=!training() && delivery.target(enemy)
     const target=opponent?opponent.position:loot || (enemy.chasing?position:{x:x+Math.cos(a)*R.patrolDistance,z:z+Math.sin(a)*R.patrolDistance})
     const dx=target.x-pos.x,dz=target.z-pos.z
-    const winding=opponent?nearest<F.clash:(!state.safe && !state.air && d<R.hitRadius)
+    const winding=opponent?nearest<F.clash:(!training() && !state.safe && !state.air && d<R.hitRadius)
     enemy.wind=winding?Math.min(P.windup,enemy.wind+dt):0
     const speed=winding?0:opponent?F.charge:loot||enemy.chasing?R.enemySpeed:R.patrolSpeed
     const step=Math.min(1,dt*speed/(Math.hypot(dx,dz)||1))
@@ -258,7 +262,7 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
   }
 
   function hurt(pos) {
-    if(state.phase==='playing' && !state.air && !state.safe) {
+    if(!training() && state.phase==='playing' && !state.air && !state.safe) {
       state.flinch=P.flinch
       state.lives--
       state.safe=R.safeTime
@@ -286,8 +290,8 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     state.swing=Math.max(0,state.swing-dt)
     elapsed+=dt
     const prev=Math.ceil(state.time)
-    state.time=Math.max(0,state.time-realTime)
-    if(!state.time) return end('lost',TEXT.timeout)
+    if(!training()) state.time=Math.max(0,state.time-realTime)
+    if(!training() && !state.time) return end('lost',TEXT.timeout)
     if(Math.ceil(state.time)<prev && state.time<=R.urgent) {
       playSound('tick')
       if(prev===R.urgent+1 && state.remaining) hint(TEXT.hurry)
@@ -297,14 +301,14 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     state.shake=Math.max(0,state.shake-realTime)
     state.hintTime=Math.max(0,state.hintTime-dt)
     move(dt)
-    delivery.update(dt,player,enemies,obstacles,state,hint)
+    delivery.update(dt,player,training()?[]:enemies,obstacles,state,hint)
     if(state.weapon>=D.start && (keys.has(D.trigger) || down('attack'))) attack()
     stunts.update(dt)
     if(state.phase!=='playing') return
     flight(dt)
     for(const [i,enemy] of enemies.entries()) {
       if(enemy.visible) {
-        guns.shootBack(enemy,dt,hurt)
+        if(!training()) guns.shootBack(enemy,dt,hurt)
         chase(enemy,i,dt)
       }
       else {
@@ -323,7 +327,7 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
       hint(state.remaining?TEXT.picked(state.remaining):TEXT.home)
     }
     const close=distance(position,origin)<=R.finishRadius || distance(position,R.sleigh)<=R.sleigh.delivery
-    if(close && !state.remaining) return end('won',TEXT.victory(Math.ceil(state.time)))
+    if(close && !state.remaining) return end('won',training()?MODES.victory:TEXT.victory(Math.ceil(state.time)))
     if(close && !nearTree) hint(TEXT.tree)
     nearTree=close
     if(!state.hintTime) state.hint=state.remaining?TEXT.guide:TEXT.home

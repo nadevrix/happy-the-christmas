@@ -1,5 +1,5 @@
 // Title art, menus, sound control, in-game counters and the live compass map.
-import { TEXT, DROPS as D, RULES, MAPS, ARMS, FACTIONS, COMBAT } from './config.js'
+import { TEXT, MODES, DROPS as D, RULES, MAPS, ARMS, FACTIONS, COMBAT } from './config.js'
 import { toggleSound } from './sound.js'
 
 const svg=(body,view='0 0 32 32')=>`<svg viewBox="${view}" aria-hidden="true">${body}</svg>`
@@ -36,6 +36,7 @@ export function createUi() {
       <h1>${hat}<span></span> <span></span><i>${spark}</i><i>${spark}</i><i>${spark}</i></h1>
       <div id="warning">${TEXT.warning}</div>
       <p id="story"></p>
+      <div id="modes" role="group" aria-label="${MODES.label}">${MODES.choices.map((m,i)=>`<button type="button" aria-pressed="${i===MODES.default}">${m}</button>`).join('')}</div>
       <div id="maps">${MAPS.map((m,i)=>`<button type="button" aria-pressed="${i===0}"><b aria-hidden="true">${m.icon}</b>${m.name}</button>`).join('')}</div>
       <button id="play" disabled>${triangle}<span>${TEXT.loading}</span></button>
       <div id="keys"><div><kbd>WASD</kbd><small>${TEXT.or}</small><kbd>←↑↓→</kbd> ${TEXT.move}</div>
@@ -49,6 +50,7 @@ export function createUi() {
       <div class="pill" id="count" aria-label="${TEXT.gifts}">${gift}<span></span></div>
       <div class="pill" id="kills" aria-label="${TEXT.kills}">${skull}<span></span></div>
       <div id="weapon" class="pill"><small>${ARMS.hint}</small><span></span></div>
+      <div id="practice" hidden>${MODES.controls.map(line=>`<div>${line}</div>`).join('')}</div>
       <div id="combo" role="status"></div>
       <div class="pill" id="time" aria-label="${TEXT.seconds}">${timer}<span></span></div>
       <div class="pill" id="lives" aria-label="${TEXT.lives}">${heart.repeat(RULES.lives)}</div>
@@ -73,6 +75,10 @@ export function createUi() {
     menu.hidden=playing
     hud.hidden=!playing
     app.classList.toggle('playing',playing)
+    const practice=state.mode===MODES.training
+    get('time').hidden=practice
+    get('lives').hidden=practice
+    get('practice').hidden=!practice
     if(playing) return
     const lines=phase==='start'?TEXT.title:TEXT[phase]
     menu.querySelectorAll('h1 span').forEach((span,i)=>{
@@ -113,12 +119,19 @@ export function createUi() {
     hearts.forEach((h,i)=>h.classList.toggle('empty',i>=state.lives))
     drawMap(ctx,player,enemies,gifts,drops,state.remaining,MAPS[state.map])
   }
-  return {screen,update,combo,onMap(choose){
-    const cards=[...get('maps').children]
+  function selector(id,choose) {
+    const cards=[...get(id).children]
     cards.forEach((card,i)=>card.onclick=()=>{
       choose(i)
       cards.forEach(other=>other.setAttribute('aria-pressed',String(other===card)))
       card.blur()
+    })
+  }
+  return {screen,update,combo,onMap:choose=>selector('maps',choose),onMode:choose=>{
+    selector('modes',index=>{
+      choose(index)
+      if(menu.querySelector('h1').classList.contains('start'))
+        get('story').textContent=index===MODES.training?MODES.practice:TEXT.story
     })
   },onPlay(callback){
     play.onclick=callback

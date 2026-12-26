@@ -224,3 +224,12 @@ for(const gun of DROPS.guns) {
   ARMS.names.push(gun.name)
   ARMS.cooldown.push(gun.cooldown)
 }
+
+export const MODES={
+  choices:['Training','Carnage'], default:1, training:0, label:'Game mode',
+  practice:'Practice with harmless cookies. No clock. Try the cyan weapon drops!',
+  controls:['WASD / Arrows · Move     Shift · Run     Space · Jump',
+    'Click / J / F · Attack     1–4 · Weapons     5 · Ranged     R · Restart'],
+  intro:'No rush! Try jumping on a cookie',
+  victory:'All gifts delivered! Ready for Carnage?',
+}
