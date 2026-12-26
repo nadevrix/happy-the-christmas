@@ -39,7 +39,8 @@ export function createUi() {
       <button id="play" disabled>${triangle}<span>${TEXT.loading}</span></button>
       <div id="keys"><div><kbd>WASD</kbd><small>${TEXT.or}</small><kbd>←↑↓→</kbd> ${TEXT.move}</div>
         <div><kbd>${TEXT.shift}</kbd> ${TEXT.run}</div>
-        <div class="attack"><kbd>${TEXT.space}</kbd><small>${TEXT.or}</small><kbd>${TEXT.mouse}</kbd> ${TEXT.attack}</div>
+        <div class="attack"><kbd>${TEXT.space}</kbd> ${TEXT.jump}</div>
+        <div><kbd>${TEXT.strike}</kbd><small>${TEXT.or}</small><kbd>${TEXT.mouse}</kbd> ${TEXT.attack}</div>
         <div><kbd>R</kbd> ${TEXT.restart}</div>
       </div>
     </section>

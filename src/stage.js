@@ -1,6 +1,7 @@
 // Populate the clearing and animate the cast, props, tree lights and camera.
 import * as T from 'three'
-import { VIEW, RULES, MODELS, FACTIONS } from './config.js'
+import { stunts as createStunts } from './stunts.js'
+import { JUMP as J, VIEW, RULES, MODELS, FACTIONS } from './config.js'
 import { group } from './shapes.js'
 import { candyCane } from './cane.js'
 import { present, sleigh as sleighBase } from './characters.js'
@@ -54,7 +55,9 @@ function animateSanta(player) {
       lf.rotation.x=ra.rotation.x=swing*0.76
       rf.rotation.x=la.rotation.x=-swing*0.76
     }
-    player.children[0].position.y=Math.abs(swing)*0.098+Math.sin(time*3)*0.012
+    const stretch=1+J.stretch*state.height/J.height-J.squash*state.landing/J.recover
+    player.children[0].scale.set(1/Math.sqrt(stretch),stretch,1/Math.sqrt(stretch))
+    player.children[0].position.y=state.height+Math.abs(swing)*0.098+Math.sin(time*3)*0.012
   }
 }
 
@@ -85,6 +88,7 @@ export function stage(renderer,models) {
     cargo.position.y=parking.seat
   }
   shadow(sleigh,spec.height,spec.height)
+  const stunts=createStunts(playing)
   const blood=gore(playing,models.stock.enemy.external)
   const player=prop(playing,models.create('player'),0,0)
   shadow(player,1.68,1.04)
@@ -152,5 +156,5 @@ export function stage(renderer,models) {
     models.update(dt)
     renderer.render(scene,camera)
   }
-  return {player,enemies,gifts,particles,blood,forest:trees,update}
+  return {player,enemies,gifts,particles,blood,stunts,forest:trees,update}
 }

@@ -153,7 +153,8 @@ h1.lost>svg {left:.2em}
   display:grid; grid-template-columns:auto auto; row-gap:.7em;
   margin-top:calc(3.6 * var(--unit)); text-align:left;
 }
-#keys>div:nth-child(odd) {justify-content:flex-end}
+#keys>div:first-child,#keys .attack {justify-content:flex-end}
+#keys>div:last-child {grid-column:1/-1;justify-content:center}
 h1.won i:nth-of-type(1) {right:-.62em}
 h1.lost {font-size:calc(6 * var(--unit))}
 #kills {left:calc(var(--pad) + 154px); color:#ffb6bd; background:#4e102ddb; border-color:#ff869d9c}

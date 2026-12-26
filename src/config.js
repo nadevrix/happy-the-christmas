@@ -12,17 +12,17 @@ export const MODELS = {
 export const TEXT = {
   title: ['Slay', 'Bells'],
   story: 'The toys went feral. Get the gifts back to the sleigh. Messily.',
-  warning: 'Cartoon gore', attack: 'Swing', space: 'Space', mouse: 'Left click',
+  warning: 'Cartoon gore', attack: 'Attack', jump:'Jump', strike:'J / F', space: 'Space', mouse: 'Left click',
   kills: 'Kills', combos: ['SLEIGH-ER!', 'HO HO NO!', 'DECK THE HALLS!'],
   combo: (word,count)=>count>1 ? `${word} ×${count}` : word,
   play: 'Play', replay: 'Play again', loading: 'Loading…',
   move: 'Move', run: 'Run', or: 'or', shift: 'Shift', restart: 'Restart',
   gifts: 'Gifts', lives: 'Lives', seconds: 'Seconds left', map: 'Forest map',
   soundOn: 'Turn sound on', soundOff: 'Mute sound',
-  intro: 'Grab the gifts! Space or left click to swing',
+  intro: 'Grab the gifts! Space jumps · J / F or click attacks',
   guide: 'Find the gold dots on your map',
   picked: n => n === 1 ? 'Only one gift left!' : `Gift rescued! ${n} to go`,
-  hurt: 'Ouch! Swing back with Space or left click!',
+  hurt: 'Ouch! Hit back with J, F or left click!',
   home: 'All gifts found! Reach the sleigh by the tree!',
   tree: 'Find all the gifts first!',
   hurry: 'Hurry! Time is running out!',
@@ -35,7 +35,7 @@ export const TEXT = {
 export const KEYS = {
   left: ['KeyA','ArrowLeft'], right: ['KeyD','ArrowRight'],
   up: ['KeyW','ArrowUp'], down: ['KeyS','ArrowDown'],
-  run: ['ShiftLeft','ShiftRight'], attack: ['Space'], start: ['Enter','Space'], restart: ['KeyR'],
+  run: ['ShiftLeft','ShiftRight'], attack: ['KeyJ','KeyF'], jump:['Space'], start: ['Enter'], restart: ['KeyR'],
 }
 export const RULES = {
   seconds: 90, lives: 3, urgent: 10, hintSeconds: 2.6, introSeconds: 5,
@@ -66,7 +66,7 @@ export const VIEW = {
   maxPixelRatio: 1.65, shadowSize: 2048, seed: 1225,
 }
 export const NOTES = {
-  start: [523,659,784], gift: [988,1319,1568], hit: [196,147,98],
+  jump: [392,784], start: [523,659,784], gift: [988,1319,1568], hit: [196,147,98],
   won: [523,659,784,1047,784,1047,1319], lost: [392,330,294,196], tick: [880],
   volume: 0.09, step: 0.105, decay: 0.52,
 }
@@ -126,3 +126,6 @@ export const COOKIE = {
   trim: [[-0.35,1.694,0.121],[-0.163,1.719,0.191],[0,1.662,0.22],[0.19,1.735,0.18],[0.35,1.69,0.121]],
   piping: 0.024, segments: 20, sides: 7,
 }
+
+export const JUMP={duration:0.79,height:2.48,radius:1.66,stretch:0.2,squash:0.38,recover:0.23,
+  flat:0.065,width:1.6,ring:[0.87,1,48],ringY:0.045,ringSize:2.8,ringLife:0.46,corpseLife:1.6}
