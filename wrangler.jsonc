@@ -1,0 +1,18 @@
+{
+  "name": "happy-the-christmas",
+  "main": "server/worker.js",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/room"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ARENA", "class_name": "Arena" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arena"] }],
+  "vars": {
+    "COUNTDOWN_SECONDS": "30",
+    "ROUND_SECONDS": "240"
+  }
+}

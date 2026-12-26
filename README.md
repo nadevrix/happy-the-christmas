@@ -53,6 +53,30 @@ Abre [localhost:5173](http://localhost:5173). Si el juego ya está en marcha, ab
 
 Consulta [public/models/](public/models/README.md) para saber cómo incorporar los archivos GLB. Cuando falta un modelo, el juego usa uno integrado de Three.js. Las reglas, los textos y los ajustes de escala y orientación están en [src/config.js](src/config.js). La consola del navegador expone `window.game` para hacer pruebas.
 
+## Online
+
+El Worker sirve `dist/` y dirige `/room` a una sala global Arena. Para probar el [cliente WebSocket](src/net.js) con una cuenta atrás corta, ejecuta
+
+```sh
+npm run build
+npx wrangler dev --port 8787 --var COUNTDOWN_SECONDS:3
+```
+
+Abre [localhost:8787](http://localhost:8787). Con la sala vacía, ejecuta `node server/test-room.mjs` en otra terminal para probar tres conexiones, dos rondas y el cambio de anfitrión. Para usar Vite por separado, arráncalo con `VITE_ROOM_URL=ws://127.0.0.1:8787/room npm run dev`. Por defecto se usa el mismo dominio y una conexión segura en HTTPS.
+
+Para la publicación del equipo, Wrangler usa los archivos compilados y la migración SQLite de `wrangler.jsonc`. El QR debe apuntar a la página HTTPS publicada. La partida vive mientras haya conexiones.
+
+### Integración de la sala
+
+1. Al elegir En línea, abre una sola conexión con `connect(nombre)`. Reserva el reinicio local para los otros modos.
+2. Actualiza la lista con `welcome` y `lobby`. Usa `textContent` para los nombres y `net.now()` para los plazos. La espera de 30 segundos se cancela si quedan menos de dos jugadores. Quien llega tarde espera la ronda siguiente.
+3. En `start`, usa `round.map` y `round.seed` para el mapa, los puestos y el botín. Identifica al jugador por `net.id`. El servidor asigna tres corazones y admite completar la sala con bots.
+4. Después de simular, envía posición, giro, arma y animación con `sendState` y muestra a los demás con `interpolate(id)`. Solo el anfitrión puede enviar bots con `sendBots` y el evento `host` permite recuperar sus poses.
+5. Calcula el tiempo restante con `round.endsAt - net.now()`. El protocolo también incluye el calendario de la tormenta en `round.ring`.
+6. Envía acciones con `sendAction` y comunica los impactos del atacante con `reportHit`. El servidor decide corazones y bajas con `hit` y `death`. Al morir, sigue a un superviviente.
+7. En `end` muestra la clasificación durante 12 segundos. Tras 240 segundos se desempata por corazones, bajas y orden de entrada. Mantén la conexión para la revancha y llama a `net.close()` al salir.
+
+
 ## Créditos
 
 - **Tripo** — modelos 3D del protagonista, los peluches enemigos, el árbol central y el muñeco de nieve.

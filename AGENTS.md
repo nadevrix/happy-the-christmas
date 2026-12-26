@@ -1,69 +1,67 @@
-# Happy the Christmas — notes for the coding agent
+# Happy the Christmas — notas para el agente
 
-## The job
+## El reto
 
-Codex Community Hackathon, Santa Cruz (Bolivia), today. The challenge, from the organizers:
+Codex Community Hackathon en Santa Cruz, Bolivia. En equipos de dos, crear un videojuego 3D inspirado en Navidad con Codex para el desarrollo y Tripo para personajes, objetos o escenarios. Historia, género y mecánicas libres.
 
-> In teams of two, build a **3D video game inspired by Christmas**. Use **Codex** to develop the game and **Tripo** to create characters, objects or scenery. Story, genre and mechanics are free.
+- Entrega antes de las 17:00 de Bolivia. Ejecuta `date` y planifica el tiempo. Prioriza un juego pequeño que funcione.
+- Video de hasta dos minutos y demo en vivo. Desde el inicio deben verse el objetivo, la acción, la Navidad y los modelos de Tripo. Muestra una victoria y una derrota.
+- Responde brevemente en español. Código y comentarios en inglés, textos de pantalla en español.
 
-- **Hard deadline: handed in before 17:00 (Bolivia time).** Run `date` and plan for the time left. A small game that works beats a big one that does not.
-- What is delivered is a **gameplay video of at most 2 minutes** plus a live demo. What matters is what shows on screen in the first seconds: a clear goal, things happening, Christmas everywhere, the Tripo models visible, a win and a lose.
-- Answer the person in Spanish, short. Code and comments in English. On-screen text in Spanish.
+## Estructura
 
-## Stack and layout
+Vite y Three.js con módulos JavaScript en una página estática, sin frameworks, motor de física ni cuentas. Un Worker de Cloudflare sirve la compilación y un Durable Object gestiona las rondas en línea.
 
-Vite + three.js, plain JavaScript modules, one static page. No framework, no physics engine, no server, no accounts.
+- `src/config.js` reúne los textos, ajustes locales de tiempo, vidas, cantidades y velocidades, roles de modelos, modos, mapas, controles, armas, paquetes, música original y animaciones.
+- Mantén los demás módulos pequeños, con una responsabilidad y un comentario inicial de una línea.
+- `index.html`, `package.json`, `package-lock.json` y `vite.config.js` definen la entrada, dependencias, puerto estricto e inventario GLB.
+- `wrangler.jsonc` define los archivos estáticos, el enlace de Arena con SQLite y los tiempos.
+- `server/worker.js` gestiona /room, plazos, anfitrión y difusión WebSocket. `server/round.js` controla participantes, círculo, corazones, muertes y clasificación.
+- `src/net.js` es el cliente WebSocket con sincronización del reloj e interpolación de poses. Ver Online en README.
+- `server/test-room.mjs` prueba tres clientes durante dos rondas con WebSocket de Node.
+- `src/main.js` inicia el juego y avanza la simulación.
+- `src/game.js` gestiona modos, controles, movimiento, saltos, pisotones, duelos, reapariciones, victoria y derrota.
+- `src/stage.js` anima los personajes y coloca el trineo junto al árbol. `src/camera.js` encuadra la acción.
+- `src/world.js`, `src/sky.js` y `src/forest.js` crean el claro, el clima y el bosque.
+- `src/models.js` carga GLB y elige alternativas de `src/shapes.js`, `src/characters.js`, `src/gingerbread.js` y `src/trees.js`.
+- `src/cane.js` ajusta el arma a la mano animada, limita su tamaño y coloca el bastón del menú.
+- `src/weapons.js` construye las siete armas. `src/attacks.js` gestiona objetivos, rebotes y bombas.
+- `src/loot.js` coloca salteñas y restaura corazones.
+- `src/drops.js` gestiona paracaídas, entregas y armas de enemigos.
+- `src/ranged.js` gestiona puntería, disparos, cohetes, fuegos artificiales y proyectiles enemigos.
+- `src/stunts.js` anima cortes, aplastamientos, lanzamientos, estelas y explosiones.
+- `src/acting.js` construye armas de juguetes y anima las poses del jugador y los enemigos.
+- `src/gore.js` gestiona sangre, manchas y restos. `src/particles.js` genera confeti y estelas en la nieve.
+- `src/sound.js` comparte el contexto de audio, silencio y efectos. `src/music.js` programa el bucle Web Audio y los cambios de tempo.
+- `src/ui.js` y `src/style.css` presentan modos, mapas, menús, controles de práctica, munición, combos y minimapa.
+- `public/models/` contiene modelos GLB de Tripo. Consulta su README para los nombres.
+- `README.md` explica el juego, controles, ejecución y créditos de Tripo y Codex.
 
-- `src/config.js` : every text and number of the game (time, lives, counts, speeds) and which model file plays each role. Mode and map presets, controls, weapons, supply drops, the original score and animation settings live here.
-- Keep the other modules small with one job each and a one-line comment on top saying what each holds.
-- `index.html`, `package.json`, `package-lock.json` and `vite.config.js` define the entry page, dependencies, strict port and GLB inventory.
-- `src/main.js` starts the game and advances the simulation.
-- `src/game.js` handles mode rules, controls, movement, jumps, stomps, toy duels, respawns and win/loss conditions.
-- `src/stage.js` animates the cast and places the sleigh beside the tree. `src/camera.js` frames the action.
-- `src/world.js`, `src/sky.js` and `src/forest.js` handle the clearing, weather and trees.
-- `src/models.js` loads GLBs and selects fallbacks built with `src/shapes.js`, `src/characters.js`, `src/gingerbread.js` and `src/trees.js`.
-- `src/cane.js` anchors the equipped weapon to the animated hand, limits its size and poses the menu candy cane.
-- `src/weapons.js` builds all seven weapons. `src/attacks.js` handles melee targeting, ricochets and bombs.
-- `src/loot.js` places salteñas and restores hearts on pickup.
-- `src/drops.js` manages parachutes, pickup sites and enemy loadouts.
-- `src/ranged.js` handles aiming, gunfire, rockets, fireworks and enemy projectiles.
-- `src/stunts.js` animates clipped halves, flattened toys, launches, trails and explosions.
-- `src/acting.js` builds toy weapons and animates the player and enemy poses.
-- `src/gore.js` handles blood, splats and debris. `src/particles.js` handles pickup confetti and snow trails.
-- `src/sound.js` manages the shared audio context, mute control and sound effects. `src/music.js` schedules the Web Audio loop and tempo changes.
-- `src/ui.js` and `src/style.css` provide mode and map selection, menus, training controls, ammunition, combos and minimap.
-- `public/models/` : the Tripo models (GLB). See its `README.md` for the file names.
-- `README.md` : what the game is, how to play, how to run, credits (Tripo for the models, Codex for the code).
+Actualiza esta lista al añadir archivos o cambiar responsabilidades.
 
-Keep this section true: when a file is added or changes its job, update the list.
+## Modelos de Tripo
 
-## Tripo models
+- Cada rol (`player`, `gift`, `enemy`, `plush3`, `llama`, `saltena`, `rival`, `tree`, `goal`, `sleigh` y nuevos) busca `public/models/<rol>.glb` y usa una figura integrada si falta. Comprueba la existencia antes de cargar porque el servidor de desarrollo devuelve HTML para rutas ausentes.
+- Ajusta cada modelo a la altura de config.js y apóyalo en el suelo independientemente de la escala original. Usa `turn` para corregir la orientación y la primera animación de cada modelo articulado.
+- Los modelos de Tripo son pesados. Usa pocas copias o `THREE.InstancedMesh` para elementos repetidos como árboles.
 
-- Each role (`player`, `gift`, `enemy`, `plush3`, `llama`, `saltena`, `rival`, `tree`, `goal`, `sleigh`, and any new one) looks for `public/models/<role>.glb`. If the file is missing the game uses a simple built-in shape for that role, so it always runs. Check that a file exists before loading it (the dev server answers a missing file with the HTML page).
-- Every model is scaled to the height set in `config.js` and rested on the ground, whatever size it was exported at; a `turn` value rotates one that faces the wrong way. A rigged model plays its first animation.
-- Tripo models are heavy. A role drawn many times (trees) must stay cheap: few copies or `THREE.InstancedMesh`.
+## Ejecución y pruebas
 
-## Run and check
-
+```sh
+npm run dev  # Si localhost:5173 ya responde, usa ese servidor
+npm run build  # Obligatorio antes de dar el trabajo por terminado
+npx wrangler dev --port 8787 --var COUNTDOWN_SECONDS:3  # Sala local con dist
+node server/test-room.mjs  # Otra terminal, sala vacía
+node ../../tools/look.mjs http://localhost:5173 --wait 3
+node ../../tools/look.mjs http://localhost:5173 --click "Jugar" --wait 4
 ```
-npm run dev          # http://localhost:5173 . If the port already answers, the game is already running: do not start another
-npm run build        # must pass before you say something is done
-node ../tools/look.mjs http://localhost:5173 --wait 3                  # the start screen
-node ../tools/look.mjs http://localhost:5173 --click "Play" --wait 4   # in play
-```
 
-`look.mjs` opens the page in a hidden browser and prints the path of a small JPEG, the visible text and the console and network errors. **Open the image and look at it** after every visible change, and fix the errors before going on.
+`look.mjs` abre un navegador oculto e imprime la ruta de un JPEG, el texto visible y los errores de consola y red. Abre e inspecciona la imagen tras cada cambio visual y corrige los errores antes de continuar.
 
-Expose `window.game` with at least `state` (phase, time, lives, what is left to collect, kills), `begin()`, `jump()`, `attack()` and `player`, so a run can be tested from the console.
+Expón `window.game` con al menos `state` (fase, tiempo, vidas, regalos pendientes y bajas), `begin()`, `jump()`, `attack()` y `player` para pruebas desde la consola.
 
-## How to work with this little time
+## Prioridades y entrega
 
-- Small steps, each one leaving the game playable.
-- Spend the time where the video shows it: models in place and well sized, one mechanic that makes it this team's game, then juice (particles on pickup, a shake on hit, sounds made with the Web Audio API, a countdown that turns red).
-- No secrets in the code.
-
-## Before handing in
-
-- `npm run build` passes and the console is clean.
-- A run can be won and can be lost, and playing again works both times.
-- `README.md` is complete.
+- Avanza en pasos pequeños que dejen el juego jugable. Prioriza la posición y escala de los modelos, una mecánica propia y los efectos visibles en el video (partículas, sacudidas, sonidos Web Audio y cuenta atrás roja).
+- Ningún secreto en el código.
+- Comprueba que compila, la consola está limpia, se puede ganar, perder y volver a jugar en ambos casos, y el README está completo.
