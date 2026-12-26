@@ -14,21 +14,23 @@ Codex Community Hackathon, Santa Cruz (Bolivia), today. The challenge, from the 
 
 Vite + three.js, plain JavaScript modules, one static page. No framework, no physics engine, no server, no accounts.
 
-- `src/config.js` : every text and number of the game (time, lives, counts, speeds) and which model file plays each role. Map presets, controls, weapons and animation settings live here.
+- `src/config.js` : every text and number of the game (time, lives, counts, speeds) and which model file plays each role. Mode and map presets, controls, weapons, supply drops, the original score and animation settings live here.
 - Keep the other modules small with one job each and a one-line comment on top saying what each holds.
 - `index.html`, `package.json`, `package-lock.json` and `vite.config.js` define the entry page, dependencies, strict port and GLB inventory.
 - `src/main.js` starts the game and advances the simulation.
-- `src/game.js` handles controls, movement, jumps, stomps, toy duels, respawns and win/loss conditions.
+- `src/game.js` handles mode rules, controls, movement, jumps, stomps, toy duels, respawns and win/loss conditions.
 - `src/stage.js` animates the cast and places the sleigh beside the tree. `src/camera.js` frames the action.
 - `src/world.js`, `src/sky.js` and `src/forest.js` handle the clearing, weather and trees.
 - `src/models.js` loads GLBs and selects fallbacks built with `src/shapes.js`, `src/characters.js`, `src/gingerbread.js` and `src/trees.js`.
-- `src/cane.js` poses the player’s equipped weapon and the menu candy cane.
-- `src/weapons.js` builds the four weapons. `src/attacks.js` handles melee targeting, ricochets and bombs.
+- `src/cane.js` anchors the equipped weapon to the animated hand, limits its size and poses the menu candy cane.
+- `src/weapons.js` builds all seven weapons. `src/attacks.js` handles melee targeting, ricochets and bombs.
+- `src/drops.js` manages parachutes, pickup sites and enemy loadouts.
+- `src/ranged.js` handles aiming, gunfire, rockets, fireworks and enemy projectiles.
 - `src/stunts.js` animates clipped halves, flattened toys, launches, trails and explosions.
 - `src/acting.js` builds toy weapons and animates the player and enemy poses.
 - `src/gore.js` handles blood, splats and debris. `src/particles.js` handles pickup confetti and snow trails.
-- `src/sound.js` synthesizes chimes and squishes.
-- `src/ui.js` and `src/style.css` provide map selection, menus, the HUD, combos and minimap.
+- `src/sound.js` manages the shared audio context, mute control and sound effects. `src/music.js` schedules the Web Audio loop and tempo changes.
+- `src/ui.js` and `src/style.css` provide mode and map selection, menus, training controls, ammunition, combos and minimap.
 - `public/models/` : the Tripo models (GLB). See its `README.md` for the file names.
 - `README.md` : what the game is, how to play, how to run, credits (Tripo for the models, Codex for the code).
 
