@@ -11,7 +11,8 @@ export function strike({player,enemies,state,kill,stunts,blood,pushBlast,gear}) 
     return enemy.visible && diff.length()<=range && forward.dot(diff)>=diff.length()*cone
   }
   const at=range=>origin.clone().addScaledVector(forward,range).clampLength(0,RULES.radius)
-  const from=origin.clone()
+  const from=gear[state.weapon].getWorldPosition(new T.Vector3())
+  if(from.distanceTo(origin)>A.bombReach) from.copy(origin)
   from.y=state.height+A.throwHeight
   switch(state.weapon) {
     case 0:
@@ -23,7 +24,7 @@ export function strike({player,enemies,state,kill,stunts,blood,pushBlast,gear}) 
     case 1:
       for(const toy of enemies) if(inFront(toy,A.fishReach,A.fishCone)) {
         kill(toy,true,false)
-        stunts.launch(toy,forward,blood,false)
+        stunts.launch(toy,forward,blood,false,origin)
       }
       state.lunge=A.thrustTime
       state.heading=yaw
@@ -53,7 +54,8 @@ export function strike({player,enemies,state,kill,stunts,blood,pushBlast,gear}) 
       break
     }
     case 3: {
-      const bomb=gear[3].clone(), end=at(A.bombReach)
+      const nearby=enemies.some(toy=>inFront(toy,A.closeLob))
+      const bomb=gear[3].clone(), end=at(nearby?A.closeLob:A.bombReach)
       bomb.visible=true
       let beat=-1
       stunts.animate(bomb,A.fuse,t=>{

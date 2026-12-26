@@ -47,7 +47,7 @@ export function candyCane(player,menu=false) {
     cane.scale.y=1+intensity*(C.slashLength-1)
     trail.rotation.z=-yaw
     gear.forEach((item,i)=>{
-      item.visible=i===weapon && (i<2 || !remaining)
+      item.visible=i===weapon && (i<2 || !remaining || progress<A.minThrow)
       if(!item.visible) return
       item.position.y=i===2?A.heldHeight:0
       item.rotation.z=C.idleTilt*(1-intensity)
@@ -65,6 +65,7 @@ export function candyCane(player,menu=false) {
     if(!menu && weapon===2) grip.rotation.y=P.throwYaw*intensity
     if(!menu && weapon===3) grip.rotation.x=P.lobPitch*intensity
     else grip.rotation.x=0
+    trail.position.y=C.trailHeight+player.children[0].position.y
     trail.visible=!menu && weapon===0 && swing>0 && remaining>0
     trail.material.opacity=C.trailAlpha*intensity
   }

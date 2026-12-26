@@ -1,5 +1,5 @@
 // Toy props and character poses for pursuit, telegraphed attacks and celebration.
-import { ACTING as P, ARMS as A, COMBAT as C } from './config.js'
+import { ACTING as P, RULES, ARMS as A, COMBAT as C } from './config.js'
 import { group, cylinder, ball, batch, rod } from './shapes.js'
 
 export function equip(toy) {
@@ -35,7 +35,7 @@ export function posePlayer(body,state,swing) {
   const flinch=state.flinch/P.flinch
   const t=1-state.swing/A.cooldown[state.weapon]
   const effort=Math.sin(t*Math.PI)
-  body.rotation.x=state.speed*P.runTilt/A.fling-flinch*P.pain
+  body.rotation.x=state.speed*P.runTilt/RULES.sprint-flinch*P.pain
   body.rotation.z=swing*P.runTilt+flinch*P.pain
   body.rotation.y=effort*P.twist*(t*2-1)
   if(state.weapon===2) body.rotation.y+=P.throwYaw*effort

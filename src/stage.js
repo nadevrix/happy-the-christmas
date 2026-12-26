@@ -24,7 +24,8 @@ function prop(parent,model,x,z,yaw=0,size=1) {
 
 function titleCast(scene,models) {
   const cast=group(scene)
-  const santa=prop(cast,models.create('player'),-2.07,4.96,0.42,1.49)
+  const santa=prop(cast,group(),-2.07,4.96,0.42,1.49)
+  santa.add(models.create('player'))
   shadow(santa,2.05,1.21)
   const arm=santa.getObjectByName('leftArm')
   const pose=candyCane(santa,true)

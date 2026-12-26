@@ -75,13 +75,16 @@ export function stunts(scene) {
       m.material.opacity=1-t
     })
   }
-  function launch(toy,dir,blood,bomb) {
+  function launch(toy,dir,blood,bomb,origin) {
     const body=copy(toy), start=body.position.clone()
-    const end=start.clone().addScaledVector(dir,bomb?A.blastFling:A.fling).clampLength(0,RULES.radius)
+    const pin=bomb?start:origin.clone().addScaledVector(dir,A.stabLength)
+    if(!bomb) pin.addScaledVector(new T.Vector3(dir.z,0,-dir.x),-A.stabOffset)
+    const end=pin.clone().addScaledVector(dir,bomb?A.blastFling:A.fling).clampLength(0,RULES.radius)
     const delay=bomb?0:A.pinTime
     animate(body,bomb?A.blastTime:A.flight,t=>{
       const u=Math.max(0,(t-delay)/(1-delay))
-      body.position.lerpVectors(start,end,u)
+      if(t<delay) body.position.lerpVectors(start,pin,t/delay)
+      else body.position.lerpVectors(pin,end,u)
       body.position.y=4*u*(1-u)*(bomb?A.blastHeight:A.altitude)
       if(!bomb) body.position.y+=A.skewerHeight*Math.min(1,t/delay)*(1-u)
       body.rotation.z=u*A.flips
@@ -109,9 +112,9 @@ export function stunts(scene) {
       animate(half,A.sliceTime,t=>{
         half.position.copy(start).addScaledVector(side,sign*t*A.spread)
         half.position.y=A.fall*t*(1-t)
-        half.rotateOnWorldAxis(forward,sign*(t*t-(half.userData.last||0))*Math.PI/2)
+        half.rotateOnWorldAxis(forward,-sign*(t*t-(half.userData.last||0))*Math.PI/2)
         half.userData.last=t*t
-        plane.setFromNormalAndCoplanarPoint(side.clone().multiplyScalar(sign).applyAxisAngle(forward,sign*t*t*Math.PI/2),half.position)
+        plane.setFromNormalAndCoplanarPoint(side.clone().multiplyScalar(sign).applyAxisAngle(forward,-sign*t*t*Math.PI/2),half.position)
       },()=>mats.forEach(m=>m.dispose()))
     }
     flash(new T.PlaneGeometry(A.bloodWidth,A.seam),GORE.blood[0],toy.position,A.starDeath,(m,t)=>{

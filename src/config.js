@@ -142,7 +142,7 @@ export const ARMS={
   pinTime:0.17, flight:0.94, fling:11, altitude:4.2, flips:14, skewerHeight:0.67,
   starRadius:0.54, starInset:0.23, points:5, depth:0.088, spin:29, starRange:12,
   hits:3, hop:0.27, trail:0.16, trailSize:0.085, whirl:0.59, starDeath:0.45,
-  throwHeight:1.12, fuse:0.94, lobFraction:0.64, bombReach:4.7, lobHeight:2.1,
+  throwHeight:1.12, fuse:0.94, lobFraction:0.64, bombReach:4.7, closeLob:2.45, minThrow:0.08, stabOffset:0.65, stabLength:2.64, lobHeight:2.1,
   ticks:5, bombScale:0.76, blast:4.5, shake:0.47, burn:0x421c31, scorchLife:90, mark:0.032,
   blastLife:0.38, blastFling:5.1, blastHeight:5, blastTime:0.7, blastPush:4.8,
   sliceTime:1.05, spread:1.55, fall:0.9, seam:0.355, bloodWidth:2.5, sheetHeight:0.95,
