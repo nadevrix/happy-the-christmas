@@ -110,7 +110,7 @@ export function connect(name, url = roomUrl()) {
       net.lobby = { phase: msg.phase, players: msg.players, endsAt: msg.endsAt }
       if (msg.type === 'welcome') net.id = msg.id
       net.late = !!msg.players.find(p => p.id === net.id)?.late
-      net.ranking = msg.ranking ?? null
+      net.ranking = msg.phase === 'ended' ? msg.ranking ?? net.ranking : null
     }
     switch (msg.type) {
       case 'welcome':
