@@ -199,14 +199,14 @@ export const MUSIC={
 export const DROPS={
   first:1.2, interval:8, count:4, altitude:6, fall:2.25, offset:5.6, clearance:1.55,
   retrieve:6.4, pickup:1.48, gunScale:0.72, enemyDelay:1.4, enemyInterval:2.3,
-  enemyRange:14, enemySpeed:4.9, enemyRadius:0.82, enemyAmmo:4,
+  standOff:6.5, enemyRange:14, enemySpeed:4.9, enemyRadius:0.82, enemyAmmo:4,
   marker:'#2affff', dot:12, center:5, color:0x26ffff, wrap:0x8d25ec, warning:0xff3054,
   glow:[0,0.62,0,4.3,0.95], halo:[0.88,1.06,36], canopy:[1.12,16,8,0,Math.PI*2,0,Math.PI/2],
   canopyY:2.18, stretch:0.65, line:0.02, lines:8, knot:0.77, wobble:3.2, sway:0.18,
   landed:'Cyan drop! Walk into it to arm up', equipped:name=>name+'! Hold attack to fire',
   ammo:(name,n)=>name+' · '+n, slot:'5 · Ammo', stored:'1–4 Weapons · 5 Ranged', inner:'#233365', key:'Digit5', trigger:'MousePrimary',
   start:4, gatling:4, shotgun:5, rocket:6, height:1.12, muzzle:1.23, kick:0.21,
-  angleSegments:36, opacity:0.17, rim:0.18, floor:0.048, bolt:0.125, enemyBall:0.3,
+  angleSegments:36, opacity:0.24, sightWidth:0.044, rim:0.18, floor:0.048, bolt:0.125, enemyBall:0.3,
   impact:1.18, blast:4.9, pellets:11, recoil:8.8, hitTime:0.36, jitter:0.11,
   holes:10, patch:0.105, patchWidth:0.8, patchHeight:1.15, patchZ:0.44,
   fireworks:[0xff487e,0xffd434,0x00ffff,0x89ff51,0xd57aff], sparks:42, duration:0.72,
@@ -227,7 +227,7 @@ for(const gun of DROPS.guns) {
 
 export const MODES={
   choices:['Training','Carnage'], default:1, training:0, label:'Game mode',
-  practice:'Practice with harmless cookies. No clock. Try the cyan weapon drops!',
+  spacing:1.95, approach:2.2, practice:'Practice with harmless cookies. No clock. Try the cyan weapon drops!',
   controls:['WASD / Arrows · Move     Shift · Run     Space · Jump',
     'Click / J / F · Attack     1–4 · Weapons     5 · Ranged     R · Restart'],
   intro:'No rush! Try jumping on a cookie',

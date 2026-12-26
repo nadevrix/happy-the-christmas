@@ -22,6 +22,13 @@ export function range(scene,player,stunts,blood) {
       fan.rotation.x=Math.PI/2
       sight.add(fan)
     }
+    for(const sign of [-1,1]) {
+      const edge=new T.Mesh(new T.PlaneGeometry(D.sightWidth,reach),paint(color,false))
+      edge.rotation.order='YXZ'
+      edge.rotation.set(-Math.PI/2,sign*spread,0)
+      edge.position.copy(forward(sign*spread)).multiplyScalar(reach/2)
+      sight.add(edge)
+    }
     sight.visible=false
     return sight
   })

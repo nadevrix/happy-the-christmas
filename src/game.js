@@ -221,7 +221,7 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     enemy.cheer=Math.max(0,enemy.cheer-dt)
     if(enemy.cheer>0) return
     const d=distance(pos,position)
-    enemy.chasing=d<(enemy.chasing?R.giveUpRadius:R.chaseRadius)
+    enemy.chasing=d<(enemy.gun?D.enemyRange:enemy.chasing?R.giveUpRadius:R.chaseRadius)
     let opponent, nearest=Math.min(d,F.duelRange)
     for(const other of enemies) {
       if(!other.visible || enemy.role===other.role) continue
@@ -238,11 +238,21 @@ export function createGame({selectMap,delivery,guns,player,enemies,gifts,gear,fo
     const dx=target.x-pos.x,dz=target.z-pos.z
     const winding=opponent?nearest<F.clash:(!training() && !state.safe && !state.air && d<R.hitRadius)
     enemy.wind=winding?Math.min(P.windup,enemy.wind+dt):0
-    const speed=winding?0:opponent?F.charge:loot||enemy.chasing?R.enemySpeed:R.patrolSpeed
+    // Keep practice targets within blade reach without hiding the player.
+    const practice=training() && target===position
+    const aiming=enemy.gun && target===position && d<=D.standOff
+    const speed=winding || aiming?0:practice?MODES.approach:opponent?F.charge:loot||enemy.chasing?R.enemySpeed:R.patrolSpeed
     const step=Math.min(1,dt*speed/(Math.hypot(dx,dz)||1))
     enemy.step+=step*Math.hypot(dx,dz)*P.stride
     pos.x+=dx*step
     pos.z+=dz*step
+    if(practice && !state.air) {
+      const gap=distance(pos,position)
+      if(gap<MODES.spacing) {
+        pos.x=position.x-(d?dx/d:Math.sin(a))*MODES.spacing
+        pos.z=position.z-(d?dz/d:Math.cos(a))*MODES.spacing
+      }
+    }
     face(enemy,dx,dz,dt)
     keepClear(pos,R.enemyRadius,obstacles)
     if(enemy.wind<P.windup) return
