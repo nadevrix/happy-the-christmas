@@ -164,6 +164,9 @@ export function createGame(scene,ui) {
     }})
     return true
   }
+  window.addEventListener('click',event=>{
+    if(state.follow && !event.target.closest?.('button')) online.switchView(1)
+  })
   window.addEventListener('mousedown',event=>{
     if(event.button===C.mouseButton && !event.target.closest?.('button')) {
       keys.add(D.trigger)
@@ -178,6 +181,11 @@ export function createGame(scene,ui) {
     if(online.active) {
       if(state.phase!=='playing') return
       if(event.code==='Escape') return online.leave()
+      if(state.follow && ['ArrowLeft','ArrowRight'].includes(event.code)) {
+        event.preventDefault()
+        if(!event.repeat) online.switchView(event.code==='ArrowRight'?1:-1)
+        return
+      }
       if(!state.lives || KEYS.restart.includes(event.code)) return
     }
     if(event.code!==D.key && !Object.values(KEYS).flat().includes(event.code)) return

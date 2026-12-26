@@ -25,6 +25,7 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
       model.position.set(offset.x+radius*Math.sin(yaw),0,offset.z+radius*Math.cos(yaw))
       clear(model.position,R.playerRadius)
       model.rotation.y=yaw+Math.PI
+      model.visible=f.hp>0
       model.fighter=f
       actors.set(f.id,model)
       if(model===player) return
@@ -44,8 +45,9 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
       spawn(toy,f,i,round.bots.length,{x:0,z:0},O.toyRadius)
     })
     state.remaining=state.total=0
-    state.lives=player.fighter.hp
-    state.alive=actors.size
+    state.lives=player.fighter?.hp || 0
+    state.alive=[...actors.values()].filter(model=>model.fighter.hp).length
+    if(!state.lives) switchView(1)
     state.time=(round.endsAt-net.now())/1000
     hint(O.intro,R.introSeconds)
     subscriptions.push(net.on('hit',hit),net.on('death',death),net.on('action',action),
@@ -55,6 +57,15 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
           if(toy) applyToyPose(toy,pose)
         }
       }))
+  }
+
+  function switchView(direction) {
+    if(state.lives || !net) return
+    const living=targets.filter(model=>model.fighter.hp)
+    if(!living.length) return
+    const index=living.indexOf(state.follow)
+    state.follow=living[(index+direction+living.length)%living.length]
+    player.visible=false
   }
 
   function stop() {
@@ -71,6 +82,7 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
     remotes.clear()
     bots.clear()
     state.follow=null
+    player.visible=true
     state.map=localMap
     delivery.reset()
     net=null
@@ -99,13 +111,16 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
     squish()
     state.shake=GORE.shake
     state.alive=left
-    state.kills=player.fighter.kills
+    state.kills=player.fighter?.kills || 0
     state.banner=O.death(model.fighter.name,left)
     state.bannerTime=R.hintSeconds
     if(!state.lives) {
       state.speed=0
-      state.follow=targets.find(other=>other.fighter.hp)
-      state.place=player.fighter.place
+      if(!state.follow?.fighter.hp) switchView(1)
+      if(model===player) {
+        state.place=player.fighter.place
+        state.toastUntil=performance.now()+O.toastMs
+      }
     }
   }
 
@@ -158,7 +173,7 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
     lobby.tick()
     if(!net || net.phase!=='playing') return
     const {x,z}=player.position
-    net.sendState({x,y:state.height,z,ry:player.rotation.y,weapon:state.weapon,hp:state.lives,
+    if(state.lives) net.sendState({x,y:state.height,z,ry:player.rotation.y,weapon:state.weapon,hp:state.lives,
       anim:state.air?'jump':state.swing?'swing':state.speed?'run':'idle'})
     for(const [id,model] of remotes) {
       if(model.visible) poseRemote(model,net.interpolate(id),dt)
@@ -167,5 +182,5 @@ export function createOnline(scene,state,prepare,menu,hint,clear) {
     else for(const [id,toy] of bots) applyToyPose(toy,net.interpolate(id))
     for(const model of targets) if(model.visible) model.label.position(state.follow || player)
   }
-  return Object.assign(lobby,{remotes,bots,targets,frame,update,swing,report})
+  return Object.assign(lobby,{remotes,bots,targets,frame,update,swing,report,switchView})
 }

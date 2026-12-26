@@ -47,6 +47,7 @@ export function toyPose(toy) {
 
 export function applyToyPose(toy,pose) {
   if(!pose || !toy.visible) return
+  toy.received=true
   const {x,z}=toy.position
   toy.step+=Math.hypot(pose.x-x,pose.z-z)*P.stride
   toy.position.set(pose.x,0,pose.z)

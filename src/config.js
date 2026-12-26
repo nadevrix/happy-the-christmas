@@ -244,15 +244,19 @@ export const ONLINE={
   intro:'¡Sobrevive! Los puntos rojos son rivales y los turquesa son armas.',
   death:(name,n)=>`${name} cayó. Quedan ${n}`, alive:n=>`En pie: ${n}`,
   out:place=>`Te abrieron como regalo · Puesto ${place}`,
-  watching:name=>`Sigues a ${name}`, winner:'¡Ganaste la ronda!', exit:'Salir · Esc',
+  watching:name=>`Sigues a ${name} · ← → o clic para cambiar`, winner:'¡Ganaste la ronda!', exit:'Salir · Esc',
   maxStep:0.25, treeClearance:4.3, radius:4.3, toyRadius:16, toySpeed:2.45, recovery:1.65, recoil:0.72, finalMs:1450,
   packageMin:4, packageMax:15, packageAttempts:48,
   title:'En línea', name:'Tu nombre de juguete', join:'Entrar a la sala', leave:'Salir',
   names:['Reno Chueco','Oso con Hipo','Pato de Lana','Duende Turbo','Bubu de Nieve','Galletón'],
   connecting:'Conectando…', waiting:'Esperando a otro jugador…', retry:'Reintentar',
   closed:'Se perdió la conexión con la sala.', countdown:s=>`La ronda empieza en ${s}…`,
-  connected:'En la sala', me:' (tú)', late:'Ronda en curso: entras en la siguiente',
-  playing:'Ronda en curso', left:(s,n)=>`Quedan ${s} s · En pie: ${n}`,
+  connected:'En la sala', me:' (tú)', toastMs:3000,
+  spectator:(n,s)=>`Ronda en curso · entras en la siguiente · quedan ${n} en pie · ${clockText(s)}`,
   ended:'Clasificación', next:s=>`Volvemos a la sala en ${s}…`,
   result:f=>`${f.place}. ${f.name} · Bajas: ${f.kills}`,
+}
+
+export function clockText(seconds) {
+  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
 }

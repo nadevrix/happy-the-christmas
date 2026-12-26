@@ -21,7 +21,7 @@ Vite y Three.js con módulos JavaScript en una página estática, sin frameworks
 - `src/lobby.js` gestiona el nombre, la conexión, la cuenta atrás y la clasificación.
 - `src/online.js` conecta sala, combate y cámara de espectador. `src/fighters.js` dibuja jugadores remotos y corazones. `src/bots.js` simula los juguetes del anfitrión y reproduce sus poses.
 - `server/test-room.mjs` prueba tres clientes durante dos rondas con WebSocket de Node.
-- `server/test-pages.mjs` comprueba dos páginas de Chromium, las poses, los juguetes y las entregas. Con `--combat` también verifica disparos, golpes y espectadores.
+- `server/test-pages.mjs` comprueba dos jugadores y un espectador tardío en tres páginas de Chromium, las poses, los juguetes y las entregas. Con `--combat` también verifica disparos, golpes y espectadores.
 - `src/main.js` inicia el juego y avanza la simulación.
 - `src/game.js` gestiona modos, controles, movimiento, saltos, pisotones, duelos, reapariciones, victoria y derrota.
 - `src/stage.js` anima los personajes y coloca el trineo junto al árbol. `src/camera.js` encuadra la acción.

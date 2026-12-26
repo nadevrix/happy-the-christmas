@@ -24,7 +24,7 @@ export class Round {
   snapshot() {
     const fighters = [...this.fighters.values()]
     return {
-      seed: this.seed, map: this.map, host: this.host, ring: this.ring,
+      claimed: [...this.claimed], seed: this.seed, map: this.map, host: this.host, ring: this.ring,
       startedAt: this.startedAt, endsAt: this.endsAt,
       players: fighters.filter(f => !f.bot), bots: fighters.filter(f => f.bot),
     }

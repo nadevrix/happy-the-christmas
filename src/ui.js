@@ -52,6 +52,7 @@ export function createUi() {
       <div id="weapon" class="pill"><small>${ARMS.hint}</small><span></span></div>
       <div id="practice" hidden>${MODES.controls.map(line=>`<div>${line}</div>`).join('')}</div>
       <button id="exit" hidden>${ONLINE.exit}</button>
+      <div id="spectator" hidden></div>
       <div id="placement" hidden></div>
       <div id="combo" role="status"></div>
       <div class="pill" id="time" aria-label="${TEXT.seconds}">${timer}<span></span></div>
@@ -83,6 +84,8 @@ export function createUi() {
     const arena=state.mode===MODES.online
     get('exit').hidden=!arena
     get('placement').hidden=true
+    hud.classList.remove('watching')
+    get('spectator').hidden=true
     get('count').classList.toggle('online',arena)
     if(arena) get('count').removeAttribute('aria-label')
     else get('count').setAttribute('aria-label',TEXT.gifts)
@@ -122,9 +125,17 @@ export function createUi() {
     const arena=state.mode===MODES.online
     const score=arena?ONLINE.alive(state.alive):state.collected+' / '+state.total
     if(arena) {
-      get('placement').hidden=!state.place
-      get('weapon').hidden=!!state.place
-      if(state.place) get('placement').textContent=ONLINE.out(state.place)
+      const watching=!!state.follow
+      hud.classList.toggle('watching',watching)
+      const banner=get('spectator')
+      banner.hidden=!watching
+      if(watching) {
+        const title=ONLINE.spectator(state.alive,seconds)
+        if(banner.textContent!==title) banner.textContent=title
+      }
+      const toast=get('placement')
+      toast.hidden=!state.place || performance.now()>=state.toastUntil
+      if(!toast.hidden) toast.textContent=ONLINE.out(state.place)
     }
     if(kills.textContent!==String(state.kills)) kills.textContent=state.kills
     if(count.textContent!==score) count.textContent=score
@@ -132,7 +143,7 @@ export function createUi() {
       clock.textContent=seconds
       get('time').classList.toggle('urgent',seconds<=RULES.urgent)
     }
-    const message=arena && state.bannerTime?state.banner:state.hint
+    const message=state.follow?ONLINE.watching(state.follow.fighter.name):arena && state.bannerTime?state.banner:state.hint
     if(hint.textContent!==message) hint.textContent=message
     hearts.forEach((h,i)=>h.classList.toggle('empty',i>=state.lives))
     drawMap(ctx,state.follow || player,arena?online.targets:enemies,gifts,drops,state.remaining,MAPS[state.map])

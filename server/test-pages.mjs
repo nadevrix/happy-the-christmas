@@ -1,4 +1,4 @@
-// Join one local Arena from two independent headless game pages via Chrome DevTools.
+// Join one local Arena from three independent headless game pages via Chrome DevTools.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -19,7 +19,7 @@ const child=spawn(browser,[
 ],{stdio:'ignore'})
 const errors=[], pending=new Map(), sentToys=new Set(), receivedToys=new Set()
 let ws, serial=0
-async function until(check,label,timeout=30000) {
+async function until(check,label,timeout=60000) {
   const deadline=Date.now()+timeout
   do {
     if(errors.length) throw new Error(errors.join('\n'))
@@ -70,7 +70,7 @@ async function page(name) {
     console.log(path)
   }
   await Promise.all(['Page','Runtime','Network'].map(domain=>ask(domain+'.enable')))
-  await ask('Emulation.setDeviceMetricsOverride',{width:900,height:600,deviceScaleFactor:1,mobile:false})
+  await ask('Emulation.setDeviceMetricsOverride',{width:900,height:600,deviceScaleFactor:0.65,mobile:false})
   await ask('Page.navigate',{url})
   await until(()=>evaluate('!!window.game'),name+' game load')
   const enter=()=>evaluate(`
@@ -89,7 +89,8 @@ try {
   ws=new WebSocket('ws://127.0.0.1:'+port+path)
   ws.onmessage=receive
   await once(ws,'open')
-  const pages=await Promise.all(['Oso Lunar','Tren Loco'].map(page))
+  const [first,second,late]=await Promise.all(['Oso Lunar','Tren Loco','Copo'].map(page))
+  const pages=[first,second]
   const [a,b]=pages
   const both=expr=>Promise.all(pages.map(p=>p.evaluate(expr)))
   const check=(expr,label,timeout)=>until(async()=>(await both(expr)).every(Boolean),label,timeout)
@@ -120,11 +121,30 @@ try {
       b.evaluate('game.player.position.set(-1,0,8); game.player.rotation.y=Math.PI')])
     await check('Math.abs([...game.online.remotes.values()][0].position.distanceTo(game.player.position)-1.8)<0.01','interpolation')
   }
-  await check('game.drops[0].dropId===0 && !!game.drops[0].weapon','first weapon drop')
-  const drops=await both('[game.drops[0].weapon,...game.drops[0].position.toArray()]')
-  assert.deepEqual(drops[0],drops[1])
-  console.log('matching drop',drops[0])
-  await Promise.all(pages.map((p,i)=>p.screenshot('arena-'+i)))
+  // Slow software rendering can outlive the first drop's reusable slot.
+  await check('game.drops.some(d=>d.visible)','weapon drop')
+  const drops=await both('game.drops.filter(d=>d.visible).map(d=>[d.dropId,d.weapon,...d.position.toArray()])')
+  const shared=drops[0].find(d=>drops[1].some(other=>other[0]===d[0]))
+  assert.ok(shared)
+  assert.deepEqual(shared,drops[1].find(d=>d[0]===shared[0]))
+  console.log('matching drop',shared)
+  await late.enter()
+  await until(()=>late.evaluate(`
+    game.state.phase==='playing' && game.state.follow?.fighter.hp && !game.player.visible &&
+    game.online.remotes.size===2 && [...game.online.remotes.values()].every(m=>m.received && m.visible && m.parent.visible) &&
+    [...game.online.bots.values()].some(m=>m.received && m.visible) &&
+    document.querySelector('#spectator').innerText.includes('entras en la siguiente')
+  `),'late spectator renders players and toys')
+  const followed=()=>late.evaluate('game.state.follow.fighter.id')
+  const original=await followed()
+  await late.evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight'}))")
+  assert.notEqual(await followed(),original)
+  await late.evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowLeft'}))")
+  assert.equal(await followed(),original)
+  await late.evaluate("document.querySelector('#world').click()")
+  assert.notEqual(await followed(),original)
+  console.log('late spectator received both players and toys, camera switches')
+  await Promise.all([...pages,late].map((p,i)=>p.screenshot(i===2?'late':'arena-'+i)))
   if(process.argv.includes('--combat')) {
     const lives=()=>a.evaluate('game.state.lives')
     const remoteHp=()=>b.evaluate('[...game.online.remotes.values()][0].fighter.hp')
@@ -142,7 +162,7 @@ try {
     await a.screenshot('spectator')
   }
   assert.deepEqual(errors,[])
-  console.log('PASS: two live players, reciprocal poses, same arena and drop, no console or network errors')
+  console.log('PASS: two live players and a late spectator, reciprocal poses, same arena and drop, no console or network errors')
 } finally {
   if(ws?.readyState===WebSocket.OPEN) ws.close()
   child.kill()

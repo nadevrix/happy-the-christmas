@@ -29,7 +29,7 @@ export function createLobby(start,stop) {
     const ranking=phase==='ended' && net.ranking
     form.hidden=!!phase
     retry.hidden=phase!=='closed'
-    get('h2').textContent=ranking?O.ended:phase==='playing'?(net.late?O.late:O.playing):O.title
+    get('h2').textContent=ranking?O.ended:O.title
     get('p').textContent=net?.lobby.players.length && !ranking?O.connected:''
     const mine=ranking && ranking.find(f=>f.id===net.id)
     if(mine) get('p').textContent=mine.place===1?O.winner:mine.hp?'':O.out(mine.place)
@@ -50,10 +50,6 @@ export function createLobby(start,stop) {
     let text=failed?O.closed:O[net?.phase] || ''
     if(net?.phase==='countdown') text=O.countdown(seconds)
     if(net?.phase==='ended') text=O.next(seconds)
-    if(net?.phase==='playing') {
-      const alive=[...net.round.players,...net.round.bots].filter(f=>f.hp)
-      text=O.left(seconds,alive.length)+' · '+alive.map(f=>f.name).join(', ')
-    }
     if(text!==status.textContent) status.textContent=text
   }
 
@@ -69,12 +65,15 @@ export function createLobby(start,stop) {
     function on(event,fn) {
       current.on(event,msg=>{ if(current===net) fn(msg) })
     }
-    on('welcome',refresh)
-    on('lobby',()=>{ if(panel.open) refresh() })
-    on('start',round=>{
+    function enter(round) {
+      clearTimeout(resultsTimer)
+      stop()
       panel.close()
       start(net,round)
-    })
+    }
+    on('welcome',msg=>msg.late && msg.round?enter(msg.round):refresh())
+    on('lobby',()=>{ if(panel.open) refresh() })
+    on('start',enter)
     function finish() {
       clearTimeout(resultsTimer)
       stop()

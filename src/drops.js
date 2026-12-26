@@ -35,6 +35,7 @@ export function supplies(scene,gear,models) {
   function reset(net) {
     room=net
     taken.clear()
+    for(const id of net?.round?.claimed || []) taken.add(id)
     timer=D.first
     index=0
     for(const d of drops) d.visible=false

@@ -258,3 +258,14 @@ body:has(#lobby[open]) #menu {visibility:hidden}
 @media(min-width:680px) {
   #count.online ~ #hint {bottom:5%; max-width:42%; text-wrap:balance}
 }
+
+.watching .pill {display:none}
+#spectator {
+  position:absolute; top:var(--pad); left:50%; transform:translateX(-50%);
+  background:#11183eef; border:1px solid #7afbe3; color:#a4ffea; padding:.65em 1em;
+  font:clamp(15px,2vw,23px) "Lilita One",sans-serif; width:max-content;
+  max-width:calc(100% - 150px); border-radius:18px; text-align:center; text-wrap:balance
+}
+@media(max-width:580px) {
+  #spectator {left:var(--pad); transform:none; max-width:calc(100% - 125px)}
+}
