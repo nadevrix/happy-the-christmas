@@ -69,9 +69,16 @@ Expón `window.game` con al menos `state` (fase, tiempo, vidas, regalos pendient
 ## Rondas en línea
 
 - En Vite usa `VITE_ROOM_URL=ws://127.0.0.1:8787/room` al arrancar para conectar al Worker local. En Wrangler usa el origen de la página. Recompila al cambiar el cliente servido desde dist.
-- Mantén `window.game.online` con `phase`, `players`, `remotes` y `bots`. Verifica dos páginas y comprueba que ambas reciben las poses de la otra y el mismo paquete.
+- Mantén `window.game.online` con `phase`, `players`, `remotes` y `bots`. Verifica dos jugadores y un espectador tardío en tres páginas. Comprueba las poses, los paquetes, la cámara y Tab.
+- Los espectadores tardíos usan la instantánea de la ronda sin crear un luchador propio. Deben poder cambiar de objetivo y entrar automáticamente en la ronda siguiente.
+- Conserva el autor y el arma de cada baja en la clasificación del servidor y la tabla en vivo. Comprueba el podio y el confeti del ganador.
 - Solo el anfitrión simula juguetes y sigue haciéndolo al morir. Al cambiar de anfitrión, recupera sus poses. El servidor decide corazones, bajas y clasificación. Aísla el reinicio, la curación y las victorias por regalos de los modos locales.
 - El valor de 3 segundos es para pruebas. La configuración normal es de 30 segundos de cuenta atrás y 240 segundos por ronda.
+
+## Resultados locales
+
+- En Masacre verifica los tres desenlaces (victoria, muerte y tiempo agotado), la cámara sobre el lugar de la partida, las estadísticas, el reinicio y la vuelta al menú.
+- El registro de bajas también debe funcionar con galletas de Entrenamiento, duelos entre juguetes y ataques diferidos.
 
 ## Prioridades y entrega
 

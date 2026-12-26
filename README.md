@@ -20,6 +20,8 @@ Juego navideño en 3D en tercera persona, con combates y violencia sangrienta de
 - Recoge los paquetes turquesa que caen en paracaídas para equiparte con armas a distancia. Selecciónalas con **5** y mantén presionado el ataque para disparar. El cono indica el alcance y la dispersión. La pantalla muestra la munición restante.
 - Pasa por encima de los regalos dorados para recogerlos. El minimapa marca los regalos en dorado, los peluches en rojo, las galletas en naranja y el árbol central con un triángulo.
 - En Masacre pierdes si se acaba el tiempo o te quedas sin corazones. Esquiva los disparos rojos y aprovecha los dos segundos de protección después de cada golpe.
+- En los tres modos, el registro de la esquina muestra quién eliminó a quién y con qué arma.
+- Al terminar Masacre, la cámara se queda en el lugar del desenlace. El resumen distingue victoria, muerte y tiempo agotado. Muestra la causa, las bajas, el mejor combo, los regalos recogidos y entregados, y el tiempo jugado. **Volver a jugar** repite el mapa y **Menú** permite elegir otro modo.
 - En una partida local, presiona **R** para reiniciar o haz clic en **Volver a jugar** para conservar el modo y el mapa. El ícono del altavoz controla la música y los efectos.
 
 ## Armas
@@ -58,11 +60,13 @@ Consulta [public/models/](public/models/README.md) para saber cómo incorporar l
 
 ### Entrar en una partida
 
-Elige **En línea → Jugar** y confirma tu nombre de juguete. El navegador lo recuerda para la próxima partida. La sala muestra quién está conectado. Al llegar el segundo jugador empieza una cuenta de **30 segundos** que se cancela si vuelve a quedar uno solo. Si llegas tarde, verás el tiempo y los combatientes en pie hasta la siguiente ronda.
+Elige **En línea → Jugar** y confirma tu nombre de juguete. El navegador lo recuerda para la próxima partida. La sala muestra quién está conectado. Al llegar el segundo jugador empieza una cuenta de **30 segundos** que se cancela si vuelve a quedar uno solo. Si llegas tarde, entras directamente como espectador. La franja superior indica el tiempo y cuántos siguen en pie. Jugarás automáticamente en la próxima ronda.
 
 Apareces cerca del trineo con tres corazones. Usa los mismos controles de movimiento y ataque. Los personajes con nombre y corazones son rivales. Busca paquetes turquesa para equiparte. Solo el primero en recoger cada paquete obtiene el arma. En esta modalidad se juega por supervivencia, sin entregas de regalos, curaciones ni reapariciones.
 
-Al caer verás tu puesto y la cámara seguirá a un superviviente. Si se cumplen los **240 segundos**, deciden los corazones restantes, luego las bajas y por último el orden de entrada. La sala muestra la clasificación y abre otra cuenta atrás tras 12 segundos si aún hay dos personas. Pulsa **Esc** o **Salir** para desconectarte. Si se pierde la conexión, usa **Reintentar** para volver a la sala.
+Al caer, tu puesto aparece unos segundos y la cámara sigue a un superviviente. Como espectador puedes cambiar de combatiente con **←**, **→** o **clic**. Mantén **Tab** para ver el marcador en vivo mientras juegas o miras la partida.
+
+Al terminar, verás al ganador, el podio y una tabla con los puestos, las bajas, quién eliminó a cada combatiente y el arma utilizada. El campeón recibe una lluvia de confeti. Si se cumplen los **240 segundos**, deciden los corazones restantes, luego las bajas y por último el orden de entrada. La sala muestra la clasificación y abre otra cuenta atrás tras 12 segundos si aún hay dos personas. Pulsa **Esc** o **Salir** para desconectarte. Si se pierde la conexión, usa **Reintentar** para volver a la sala.
 
 ### Probar en local
 
@@ -80,7 +84,7 @@ node server/test-room.mjs
 node server/test-pages.mjs --combat
 ```
 
-La primera prueba usa tres conexiones WebSocket durante dos rondas. Cubre entradas tardías, paquetes únicos, bajas, clasificación y cambio de anfitrión. La segunda abre dos páginas ocultas de Chromium y comprueba la cuenta atrás, las poses recíprocas, los juguetes y el primer paquete. Con `--combat` coloca a los jugadores frente a frente y equipa al atacante con una bala para verificar el disparo, dos golpes de katana y el modo espectador. Guarda capturas en la carpeta temporal. Si Chromium está en otra ruta, indica el ejecutable con la variable `CHROME`.
+La primera prueba usa tres conexiones WebSocket durante dos rondas. Cubre entradas tardías, paquetes únicos, bajas, clasificación y cambio de anfitrión. La segunda abre tres páginas ocultas de Chromium. Dos jugadores comprueban la cuenta atrás, las poses recíprocas, los juguetes, los paquetes y el marcador. La tercera página entra tarde, recibe las poses en vivo y cambia de cámara con las flechas y un clic. Con `--combat` coloca a los jugadores frente a frente y equipa al atacante con una bala para verificar el disparo, dos golpes de katana y el modo espectador. Guarda capturas en la carpeta temporal. Si Chromium está en otra ruta, indica el ejecutable con la variable `CHROME`.
 
 Para usar Vite con el Worker local en marcha, inicia el cliente con `VITE_ROOM_URL=ws://127.0.0.1:8787/room npm run dev`. Por defecto el cliente conecta con el mismo dominio y usa WebSocket seguro en HTTPS. Para la publicación del equipo, Wrangler usa el nombre `happy-the-christmas`, los archivos compilados y la migración SQLite de `wrangler.jsonc`.
 
