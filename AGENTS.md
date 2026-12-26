@@ -14,18 +14,21 @@ Codex Community Hackathon, Santa Cruz (Bolivia), today. The challenge, from the 
 
 Vite + three.js, plain JavaScript modules, one static page. No framework, no physics engine, no server, no accounts.
 
-- `src/config.js` : every text and number of the game (time, lives, counts, speeds) and which model file plays each role. Tuning the game means editing this file.
+- `src/config.js` : every text and number of the game (time, lives, counts, speeds) and which model file plays each role. Map presets, controls, weapons and animation settings live here.
 - Keep the other modules small with one job each and a one-line comment on top saying what each holds.
 - `index.html`, `package.json`, `package-lock.json` and `vite.config.js` define the entry page, dependencies, strict port and GLB inventory.
 - `src/main.js` starts the game and advances the simulation.
-- `src/game.js` handles controls, attacks, kills, toy duels, respawns and win/loss conditions.
+- `src/game.js` handles controls, movement, jumps, stomps, toy duels, respawns and win/loss conditions.
 - `src/stage.js` animates the cast and places the sleigh beside the tree. `src/camera.js` frames the action.
 - `src/world.js`, `src/sky.js` and `src/forest.js` handle the clearing, weather and trees.
 - `src/models.js` loads GLBs and selects fallbacks built with `src/shapes.js`, `src/characters.js`, `src/gingerbread.js` and `src/trees.js`.
-- `src/cane.js` animates the striped weapon and swing arc.
+- `src/cane.js` poses the player’s equipped weapon and the menu candy cane.
+- `src/weapons.js` builds the four weapons. `src/attacks.js` handles melee targeting, ricochets and bombs.
+- `src/stunts.js` animates clipped halves, flattened toys, launches, trails and explosions.
+- `src/acting.js` builds toy weapons and animates the player and enemy poses.
 - `src/gore.js` handles blood, splats and debris. `src/particles.js` handles pickup confetti and snow trails.
 - `src/sound.js` synthesizes chimes and squishes.
-- `src/ui.js` and `src/style.css` provide menus, the HUD, combos and map.
+- `src/ui.js` and `src/style.css` provide map selection, menus, the HUD, combos and minimap.
 - `public/models/` : the Tripo models (GLB). See its `README.md` for the file names.
 - `README.md` : what the game is, how to play, how to run, credits (Tripo for the models, Codex for the code).
 
@@ -48,7 +51,7 @@ node ../tools/look.mjs http://localhost:5173 --click "Play" --wait 4   # in play
 
 `look.mjs` opens the page in a hidden browser and prints the path of a small JPEG, the visible text and the console and network errors. **Open the image and look at it** after every visible change, and fix the errors before going on.
 
-Expose `window.game` with at least `state` (phase, time, lives, what is left to collect, kills), `begin()`, `attack()` and `player`, so a run can be tested from the console.
+Expose `window.game` with at least `state` (phase, time, lives, what is left to collect, kills), `begin()`, `jump()`, `attack()` and `player`, so a run can be tested from the console.
 
 ## How to work with this little time
 
