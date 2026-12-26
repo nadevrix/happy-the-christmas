@@ -1,0 +1,32 @@
+// Start the single-page game and step the simulation independently of render speed.
+import * as T from 'three'
+import { createUi } from './ui.js'
+import { loadModels } from './models.js'
+import { stage } from './stage.js'
+import { createGame } from './game.js'
+import './style.css'
+
+const ui=createUi()
+const renderer=new T.WebGLRenderer({antialias:true, powerPreference:'high-performance'})
+renderer.domElement.id='world'
+document.body.prepend(renderer.domElement)
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFShadowMap
+
+async function start() {
+  const models=await loadModels()
+  const scene=stage(renderer,models)
+  const game=createGame(scene,ui)
+  window.game=game
+  let previous=performance.now()
+  renderer.setAnimationLoop(now=>{
+    const delta=Math.max(0,(now-previous)/1000)
+    previous=now
+    for(let t=Math.min(delta,game.state.time);t>0 && game.state.phase==='playing';t-=1/60) {
+      game.update(Math.min(t,1/60))
+    }
+    if(game.state.phase==='playing') ui.update(game)
+    scene.update(Math.min(0.2,delta),now/1000,game.state)
+  })
+}
+start()

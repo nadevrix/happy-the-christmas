@@ -1,0 +1,126 @@
+// Populate the clearing and animate the cast, props, tree lights and camera.
+import * as T from 'three'
+import { VIEW, RULES, MODELS } from './config.js'
+import { group } from './shapes.js'
+import { present } from './characters.js'
+import { glow } from './trees.js'
+import { forest } from './forest.js'
+import { sky } from './sky.js'
+import { world, shadow } from './world.js'
+import { effects } from './particles.js'
+import { createCamera } from './camera.js'
+
+function prop(parent,model,x,z,yaw=0,size=1) {
+  model.position.set(x,0,z)
+  model.rotation.y=yaw
+  model.scale.setScalar(size)
+  parent.add(model)
+  return model
+}
+
+function titleCast(scene,models) {
+  const cast=group(scene)
+  const santa=prop(cast,models.create('player'),-2.07,4.96,0.42,1.49)
+  shadow(santa,2.05,1.21)
+  const arm=santa.getObjectByName('leftArm')
+  const snowman=prop(cast,models.create('enemy'),2.98,3.08,-0.54,1.19)
+  shadow(snowman,1.92,1.52)
+  const colors=[0xf01f39,0x117ece,0xb23bd3,0x0eb999,0xf03a4c]
+  for (const [i,[x,z,size]] of [[0.39,3.53,1.11],[1.43,2.59,0.864],[-1.18,2.62,1.15],[1.46,3.97,0.67],[-0.664,4.33,0.74]].entries()) {
+    const gift=models.stock.gift.external?models.create('gift'):present(colors[i],i===2?0xffe6a4:0xffbc1c)
+    shadow(prop(cast,gift,x,z,i*0.77-0.31,size),1.8,1.56)
+  }
+  return (menu,time,angle)=>{
+    cast.visible=menu
+    cast.rotation.y=angle
+    if(arm) arm.rotation.z=-2.29+Math.sin(time*3.95)*0.26
+    santa.rotation.z=Math.sin(time*2.1)*0.036
+    snowman.rotation.z=Math.sin(time*2.1+1)*0.049
+  }
+}
+
+function animateSanta(player) {
+  const [lf,rf,la,ra]=['leftFoot','rightFoot','leftArm','rightArm'].map(name=>player.getObjectByName(name))
+  return (state,time)=>{
+    player.visible=!state.safe || Math.sin(state.safe*22)>-0.38
+    const swing=state.speed?Math.sin(state.step):0
+    if(lf && rf && la && ra) {
+      lf.rotation.x=ra.rotation.x=swing*0.76
+      rf.rotation.x=la.rotation.x=-swing*0.76
+    }
+    player.children[0].position.y=Math.abs(swing)*0.098+Math.sin(time*3)*0.012
+  }
+}
+
+export function stage(renderer,models) {
+  const scene=new T.Scene()
+  const view=createCamera(renderer), camera=view.camera
+  const setLighting=world(scene)
+  const trees=forest(scene,models)
+  const snowfall=sky(scene)
+  const cast=titleCast(scene,models)
+  const particles=effects(scene)
+  const goal=prop(scene,models.create('goal'),0,0)
+  const topper=goal.getObjectByName('topper'), lights=goal.getObjectByName('lights')
+  shadow(scene,7.86,7.86)
+  const playing=group(scene)
+  const player=prop(playing,models.create('player'),0,0)
+  shadow(player,1.68,1.04)
+  const santa=animateSanta(player)
+  const enemies=RULES.enemies.map(([x,z])=>{
+    const enemy=prop(playing,models.create('enemy'),x,z)
+    shadow(enemy,1.87,1.42)
+    return enemy
+  })
+  const gifts=RULES.gifts.map(([x,z])=>{
+    const gift=prop(playing,models.create('gift'),x,z)
+    shadow(gift,1.74)
+    glow(gift,0xffaa28,0,MODELS.gift.height*0.72,0,3.4,0.842)
+    glow(gift,0xffdc57,0,MODELS.gift.height+0.54,0,0.846,1)
+    return gift
+  })
+  let obscured=false
+  function update(dt,time,state) {
+    const menu=state.phase!=='playing'
+    const angle=view.update(dt,state,player)
+    playing.visible=!menu
+    if(menu) particles.clear()
+    else particles.update(dt,player,state)
+    cast(menu,time,angle)
+    if(!menu) {
+      santa(state,time)
+      gifts.forEach((gift,i)=>{
+        gift.children[0].position.y=0.19+Math.sin(time*3+i)*0.097
+        gift.rotation.y=time*1.53+i
+      })
+      enemies.forEach((enemy,i)=>{
+        const t=time*(enemy.chasing?9:4)+i
+        enemy.children[0].rotation.z=Math.sin(t)*0.085
+        enemy.children[0].position.y=Math.abs(Math.sin(t))*0.13
+      })
+    }
+    // Turn the central tree translucent only while it blocks the follow camera.
+    const {x,z}=player.position
+    const blocking=!menu && z<0 && camera.position.z>-2 && Math.abs(x)<2.93
+    if(blocking!==obscured) {
+      obscured=blocking
+      goal.traverse(o=>{
+        if(o.isSprite || o.isPoints) o.visible=!blocking
+        if(o.isMesh) for (const mat of [o.material].flat()) {
+          mat.transparent=blocking
+          mat.opacity=blocking?0.16:1
+          mat.depthWrite=!blocking
+          mat.needsUpdate=true
+        }
+      })
+    }
+    if(topper) topper.rotation.y=menu?angle:0
+    if(lights) lights.material.opacity=0.66+Math.sin(time*VIEW.twinkle)*0.15
+    setLighting(menu,angle,camera)
+    trees.update(camera,player.position,menu)
+    snowfall(dt,time,camera,menu)
+    models.update(dt)
+    renderer.render(scene,camera)
+  }
+  return {player,enemies,gifts,particles,forest:trees,update}
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars*
+.env*
+.DS_Store
+Thumbs.db
+docs/pitch.webm
+docs/pitch.mp4
+docs/pitch-error.png
